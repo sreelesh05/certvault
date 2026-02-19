@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}Certificate Details{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+<!-- IMAGE -->
+<div class="glass rounded-3xl p-6 border border-white/10">
+    <img src="{{ cert.file.url }}"
+         class="rounded-xl w-full shadow-lg">
+    
+    <a href="{{ cert.file.url }}" download
+       class="mt-6 inline-block text-center w-full py-3 rounded-xl
+              bg-blue-500/80 hover:bg-blue-500 transition font-medium">
+        Download Certificate
+    </a>
+</div>
+
+<!-- DETAILS -->
+<div class="glass rounded-3xl p-8 border border-white/10">
+    <h2 class="text-3xl font-semibold mb-6">
+        {{ cert.activity_type }}
+    </h2>
+
+    <div class="space-y-3 text-white/80">
+        <p><strong>Student:</strong> {{ cert.student_name }}</p>
+        <p><strong>Organization:</strong> {{ cert.organization }}</p>
+        <p><strong>Category:</strong> {{ cert.category }}</p>
+        <p><strong>Achievement:</strong> {{ cert.achievement_text }}</p>
+        <p><strong>Strengths:</strong> {{ cert.strengths }}</p>
+        <p><strong>Weaknesses:</strong> {{ cert.weaknesses }}</p>
+        <p class="text-green-400 font-semibold text-lg">
+            {{ cert.points }} Points
+        </p>
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

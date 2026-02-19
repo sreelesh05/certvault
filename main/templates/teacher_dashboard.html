@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-6 text-blue-300">Teacher Dashboard</h1>
+
+<p class="mb-6 text-gray-300">Review all student certificates below.</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for cert in certificates %}
+        <div class="bg-gray-800 p-5 rounded-xl shadow border border-gray-700">
+            <h2 class="text-xl text-blue-300 font-semibold mb-2">
+                {{ cert.user.first_name }} ({{ cert.user.email }})
+            </h2>
+
+            <p class="text-gray-400">Activity: {{ cert.activity_type }}</p>
+            <p class="text-gray-400">Category: {{ cert.category }}</p>
+            <p class="text-gray-400 mb-3">Points: {{ cert.points }}</p>
+
+            <a href="/teacher/certificate/{{ cert.id }}" 
+               class="text-blue-400 hover:text-blue-300 font-semibold">
+               View Certificate →
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

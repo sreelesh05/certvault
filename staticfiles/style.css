@@ -1,0 +1,90 @@
+/* Page container */
+.dashboard-container {
+    width: 90%;
+    max-width: 900px;
+    margin: auto;
+    padding-top: 30px;
+}
+
+/* Page title */
+.page-title {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Points card */
+.points-card {
+    background: #1d3557;
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.points-card h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.points-value {
+    font-size: 40px;
+    margin-top: 10px;
+}
+
+/* Section title */
+.section-title {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+/* Certificate grid */
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+/* Certificate card */
+.cert-card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: 0.2s ease;
+}
+
+.cert-card:hover {
+    transform: scale(1.02);
+}
+
+/* Certificate thumbnail */
+.cert-thumb {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* Info text */
+.cert-info {
+    margin-top: 10px;
+}
+
+/* Button */
+.view-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #457b9d;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.view-btn:hover {
+    background: #1d3557;
+}

@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Certificate Details{% endblock %}
+
+{% block content %}
+
+<h1 class="text-3xl font-bold mb-6 text-blue-300">Certificate Details</h1>
+
+<div class="bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-700">
+
+    <p><span class="font-bold text-gray-300">Student:</span> {{ cert.student_name }}</p>
+    <p><span class="font-bold text-gray-300">Activity Type:</span> {{ cert.activity_type }}</p>
+    <p><span class="font-bold text-gray-300">Category:</span> {{ cert.category }}</p>
+    <p><span class="font-bold text-gray-300">Organization:</span> {{ cert.organization }}</p>
+    <p><span class="font-bold text-gray-300">Points:</span> {{ cert.points }}</p>
+
+    <p class="mt-4">
+        <span class="font-bold text-gray-300">Extracted Text:</span><br>
+        <span class="text-gray-400">{{ cert.extracted_text }}</span>
+    </p>
+
+    <p class="mt-4">
+        <span class="font-bold text-gray-300">Certificate Preview:</span><br>
+        <img src="{{ cert.file.url }}" class="mt-3 w-96 rounded-lg shadow-lg">
+    </p>
+
+</div>
+
+{% endblock %}

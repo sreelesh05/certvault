@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+{% with hide_nav=True %}
+
+<div class="min-h-screen flex items-center justify-center relative p-4">
+
+    <div class="absolute w-96 h-96 bg-indigo-500/20 blur-[120px] rounded-full"></div>
+
+    <div id="registerCard"
+         class="relative z-10 w-full max-w-sm p-8 rounded-3xl
+                border shadow-2xl transition-all duration-300
+                bg-white border-gray-200
+                dark:bg-white/5 dark:border-white/10">
+
+        <div class="flex justify-center -mb-2">
+            <img src="{% static 'logo_new.png' %}"
+                 alt="CertVault Logo"
+                 class="h-32 w-auto object-contain">
+        </div>
+
+        <h2 class="text-2xl font-bold text-center text-gray-900 dark:text-white">
+            Create Account
+        </h2>
+
+        <p class="text-center text-gray-500 dark:text-white/60 text-xs mb-6">
+            Join CertVault and start managing your achievements.
+        </p>
+
+        <form method="POST" class="space-y-4 relative z-10">
+            {% csrf_token %}
+
+            <div>
+                <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Full Name</label>
+                <input type="text" name="name" required
+                       class="w-full mt-1 px-4 py-2.5 rounded-xl
+                              bg-gray-100 text-gray-900 border border-gray-300
+                              focus:outline-none focus:border-blue-500
+                              focus:ring-2 focus:ring-blue-400/30
+                              transition
+                              dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
+            </div>
+
+            <div>
+                <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Email</label>
+                <input type="email" name="email" required
+                       class="w-full mt-1 px-4 py-2.5 rounded-xl
+                              bg-gray-100 text-gray-900 border border-gray-300
+                              focus:outline-none focus:border-blue-500
+                              focus:ring-2 focus:ring-blue-400/30
+                              transition
+                              dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Password</label>
+                    <input type="password" name="password" required
+                           class="w-full mt-1 px-4 py-2.5 rounded-xl
+                                  bg-gray-100 text-gray-900 border border-gray-300
+                                  focus:outline-none focus:border-blue-500
+                                  focus:ring-2 focus:ring-blue-400/30
+                                  transition
+                                  dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Confirm</label>
+                    <input type="password" name="confirm_password" required
+                           class="w-full mt-1 px-4 py-2.5 rounded-xl
+                                  bg-gray-100 text-gray-900 border border-gray-300
+                                  focus:outline-none focus:border-blue-500
+                                  focus:ring-2 focus:ring-blue-400/30
+                                  transition
+                                  dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
+                </div>
+            </div>
+
+            <div class="flex items-start space-x-3 text-[11px]">
+                <input type="checkbox" required class="mt-1 w-3.5 h-3.5 accent-indigo-500">
+                <p class="text-gray-600 dark:text-white/60">
+                    I agree to the Terms & Privacy Policy.
+                </p>
+            </div>
+
+            <button
+                class="w-full py-2.5 rounded-xl font-medium text-sm
+                       bg-gradient-to-r from-blue-500 to-blue-600
+                       hover:brightness-110 text-white transition-all">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="text-xs text-center mt-5 text-gray-600 dark:text-white/60">
+            Already have an account?
+            <a href="/login" class="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium">
+                Login
+            </a>
+        </p>
+
+    </div>
+</div>
+
+{% endwith %}
+{% endblock %}
