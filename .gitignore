@@ -14,10 +14,6 @@ env/
 .env.*
 !.env.example
 
-# Django
-db.sqlite3
-media/
-staticfiles/
 
 # IDE and OS files
 .vscode/
