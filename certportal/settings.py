@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-4=-tuajxcy^h&fcg67j0z8#lbblvfrh6d+-p#ux&*j6h$nxsgd'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
@@ -141,7 +141,7 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 OCR_API_KEY = os.environ.get("OCR_API_KEY")
 OCR_URL = "https://api.ocr.space/parse/image"
 
-USE_GPT = True   # set False to avoid GPT cost during testing
+USE_GPT = True   
 
 
 

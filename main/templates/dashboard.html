@@ -1,96 +1,51 @@
 {% extends "layout.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}My Vault — CertVault{% endblock %}
 {% block content %}
+<div style="max-width:1300px;margin:0 auto;padding-bottom:80px;">
 
-<div class="max-w-7xl mx-auto pb-20">
-
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-        <div>
-            <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight">Your Vault</h1>
-            <p class="text-gray-400 mt-2">Manage and verify your digital achievements</p>
-        </div>
-        
-        <div class="bg-gradient-to-br from-green-600/20 to-emerald-900/20 backdrop-blur-md border border-green-500/30 p-5 rounded-[2rem] flex items-center gap-6 shadow-xl">
-            <div class="flex flex-col">
-                <span class="text-[10px] font-bold text-green-400 uppercase tracking-widest">ASI Index</span>
-                <span class="text-2xl font-black text-white">{{ sustainability.asi }}<span class="text-xs text-green-500">/100</span></span>
-            </div>
-            <div class="h-10 w-[1px] bg-green-500/30"></div>
-            <div class="flex flex-col">
-                <span class="text-[10px] font-bold text-green-400 uppercase tracking-widest">Impact</span>
-                <span class="text-sm font-bold text-white">{{ sustainability.paper_saved }} <span class="text-[10px] font-normal opacity-60 text-green-100 uppercase">Sheets</span></span>
-            </div>
-            <div class="p-3 bg-green-500/20 rounded-2xl">
-                <span class="text-xl">🌱</span>
-            </div>
-        </div>
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
+    <div>
+      <p style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:6px;">Credential Vault</p>
+      <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1;">Your Vault</h1>
     </div>
+    <div style="background:rgba(22,163,74,0.12);border:1px solid rgba(74,222,128,0.2);border-radius:20px;padding:14px 22px;display:flex;align-items:center;gap:16px;">
+      <div><p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:rgba(74,222,128,0.7);">ASI Index</p><p style="font-size:22px;font-weight:900;color:#fff;">{{ sustainability.asi }}<span style="font-size:10px;color:rgba(74,222,128,0.5);">/100</span></p></div>
+      <div style="width:1px;height:36px;background:rgba(74,222,128,0.2);"></div>
+      <div><p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:rgba(74,222,128,0.7);">KTU Pts</p><p style="font-size:18px;font-weight:900;color:#fff;">{{ total_points }}</p></div>
+      <span style="font-size:22px;">🌱</span>
+    </div>
+  </div>
 
-    {% if certificates %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-10">
-
-        {% for cert in certificates %}
-        <div class="group relative bg-white/5 border border-white/10 rounded-[2rem] p-4 transition-all duration-500 hover:bg-white/[0.08] hover:border-blue-500/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.3)]">
-            
-            <div class="relative overflow-hidden rounded-[1.5rem] aspect-[4/3] bg-gray-900 mb-6 cursor-pointer"
-                 onclick="window.location.href='/certificate/{{ cert.id }}'">
-                
-                <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/0 via-white/10 to-blue-500/0 translate-x-[-150%] group-hover:translate-x-[150%] transition-transform duration-1000"></div>
-                
-                <img src="{{ cert.file.url }}" 
-                     alt="{{ cert.activity_type }}"
-                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
-
-                <div class="absolute top-4 left-4">
-                    <span class="bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full border border-white/10">
-                        {{ cert.activity_type|upper }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="px-2 pb-2">
-                <div class="flex justify-between items-start mb-2">
-                    <h2 class="text-lg font-bold text-white truncate w-40">{{ cert.organization }}</h2>
-                    <span class="text-green-400 font-black text-sm">{{ cert.points }} <span class="text-[10px] opacity-60 uppercase">pts</span></span>
-                </div>
-                
-                <p class="text-gray-500 text-xs font-medium mb-6">Verified Digital Credential</p>
-
-                <div class="flex items-center justify-between">
-                    <a href="/certificate/{{ cert.id }}" 
-                       class="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors uppercase tracking-widest">
-                        View Details →
-                    </a>
-                    <div class="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center border border-white/5 opacity-40">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
+  <!-- Certs Grid — 3 columns -->
+  {% if certificates %}
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+    {% for cert in certificates %}
+    <div style="background:rgba(14,14,28,0.82);border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:14px;cursor:pointer;transition:all .3s;" onmouseover="this.style.background='rgba(20,20,40,0.9)';this.style.borderColor='rgba(99,102,241,0.4)';this.style.transform='translateY(-4px)';" onmouseout="this.style.background='rgba(14,14,28,0.82)';this.style.borderColor='rgba(255,255,255,0.12)';this.style.transform='';" onclick="window.location='/certificate/{{ cert.id }}/'">
+      <div style="border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#080812;margin-bottom:14px;position:relative;">
+        <img src="{{ cert.file.url }}" alt="{{ cert.activity_type }}" style="width:100%;height:100%;object-fit:cover;opacity:.88;transition:opacity .3s,transform .5s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform=''">
+        <div style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);">
+          <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#e2e8f0;">{{ cert.activity_type|truncatechars:16|upper }}</span>
         </div>
-        {% endfor %}
-
+        <div style="position:absolute;top:10px;right:10px;background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);padding:3px 10px;border-radius:20px;">
+          <span style="font-size:10px;font-weight:800;color:#4ade80;">{{ cert.points }}pts</span>
+        </div>
+      </div>
+      <div style="padding:0 4px 6px;">
+        <h3 style="font-size:14px;font-weight:700;color:#f0f0f0;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ cert.organization|default:"Certificate" }}</h3>
+        <p style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:12px;">{{ cert.uploaded_at|date:"d M Y" }}</p>
+        <a href="/certificate/{{ cert.id }}/" style="font-size:11px;font-weight:700;color:#818cf8;text-decoration:none;letter-spacing:.06em;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#818cf8'">View Details →</a>
+      </div>
     </div>
-
-    {% else %}
-    <div class="flex flex-col items-center justify-center py-20 bg-white/5 border border-dashed border-white/10 rounded-[3rem]">
-        <div class="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center text-3xl mb-4">📂</div>
-        <p class="text-white/40 font-medium">Your vault is currently empty.</p>
-        <button onclick="window.location.href='/upload'" class="mt-4 text-blue-400 font-bold hover:underline">Upload your first certificate</button>
-    </div>
-    {% endif %}
-
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:70px 20px;background:rgba(14,14,28,0.7);border:2px dashed rgba(255,255,255,0.08);border-radius:32px;">
+    <p style="font-size:3rem;margin-bottom:14px;">📂</p>
+    <p style="color:rgba(255,255,255,0.35);font-size:15px;margin-bottom:16px;">Your vault is empty.</p>
+    <a href="/upload/" style="color:#818cf8;font-weight:700;font-size:13px;text-decoration:none;">Upload your first certificate →</a>
+  </div>
+  {% endif %}
 </div>
-
-<div class="fixed bottom-10 right-10 z-50">
-    <button onclick="window.location.href='/upload'" 
-            class="w-16 h-16 bg-blue-600 hover:bg-blue-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_40px_rgba(37,99,235,0.4)] transition-all hover:scale-110 active:scale-95 group relative">
-        <span class="text-3xl font-light transition-transform group-hover:rotate-90">+</span>
-        <span class="absolute right-20 bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-white/10">
-            Upload Certificate
-        </span>
-    </button>
-</div>
-
+<a href="/upload/" style="position:fixed;bottom:32px;right:32px;z-index:50;width:56px;height:56px;background:#4f46e5;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(79,70,229,0.5);text-decoration:none;font-size:26px;color:#fff;transition:all .2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''" title="Upload">+</a>
 {% endblock %}

@@ -1,28 +1,265 @@
 {% extends "layout.html" %}
-{% block title %}Teacher Dashboard{% endblock %}
-
+{% block title %}Teacher Dashboard — CertVault{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-6 text-blue-300">Teacher Dashboard</h1>
+<div style="max-width:1400px;margin:0 auto;padding-bottom:60px;">
 
-<p class="mb-6 text-gray-300">Review all student certificates below.</p>
+  <!-- ═══ HEADER ═══ -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
+    <div>
+      <p style="font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:6px;">Faculty Portal</p>
+      <h1 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:900;letter-spacing:-.02em;color:#fff;line-height:1;">
+        Class&nbsp;<span style="background:linear-gradient(135deg,#e2e8f0,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Overview</span>
+      </h1>
+    </div>
+    <div style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:6px 14px;border-radius:20px;letter-spacing:.06em;">
+      Welcome, {{ request.user.first_name|default:request.user.username }}
+    </div>
+  </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for cert in certificates %}
-        <div class="bg-gray-800 p-5 rounded-xl shadow border border-gray-700">
-            <h2 class="text-xl text-blue-300 font-semibold mb-2">
-                {{ cert.user.first_name }} ({{ cert.user.email }})
-            </h2>
+  <!-- ═══ STAT CARDS ═══ -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:40px;">
+    {% with stats=total_students|stringformat:"s" %}
+    <!-- Classes -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:22px 24px;position:relative;overflow:hidden;transition:border-color .2s;" onmouseover="this.style.borderColor='rgba(148,163,184,.35)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.09)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(148,163,184,0.06);border-radius:50%;filter:blur(20px);"></div>
+      <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,0.35);margin-bottom:10px;">Classes</p>
+      <p style="font-size:2.4rem;font-weight:900;color:#fff;line-height:1;">{{ total_classes }}</p>
+      <p style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:6px;">Active sections</p>
+    </div>
+    <!-- Students -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:22px 24px;position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(99,179,237,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.09)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(59,130,246,0.08);border-radius:50%;filter:blur(20px);"></div>
+      <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(99,179,237,0.7);margin-bottom:10px;">Students</p>
+      <p style="font-size:2.4rem;font-weight:900;color:#fff;line-height:1;">{{ total_students }}</p>
+      <p style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:6px;">Enrolled</p>
+    </div>
+    <!-- Certificates -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:22px 24px;position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(52,211,153,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.09)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(52,211,153,0.07);border-radius:50%;filter:blur(20px);"></div>
+      <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(52,211,153,0.7);margin-bottom:10px;">Certificates</p>
+      <p style="font-size:2.4rem;font-weight:900;color:#fff;line-height:1;">{{ total_certs }}</p>
+      <p style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:6px;">Uploaded total</p>
+    </div>
+    <!-- Top Performer -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:22px 24px;position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(250,204,21,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.09)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(250,204,21,0.07);border-radius:50%;filter:blur(20px);"></div>
+      <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(250,204,21,0.7);margin-bottom:10px;">Top Performer</p>
+      {% if top_students %}
+        <p style="font-size:1.1rem;font-weight:800;color:#fff;line-height:1.3;">{{ top_students.0.user.first_name }}</p>
+        <p style="font-size:10px;color:rgba(250,204,21,0.6);margin-top:6px;">{{ top_students.0.total_points }} pts</p>
+      {% else %}
+        <p style="font-size:1.1rem;font-weight:800;color:rgba(255,255,255,0.3);">—</p>
+      {% endif %}
+    </div>
+    {% endwith %}
+  </div>
 
-            <p class="text-gray-400">Activity: {{ cert.activity_type }}</p>
-            <p class="text-gray-400">Category: {{ cert.category }}</p>
-            <p class="text-gray-400 mb-3">Points: {{ cert.points }}</p>
+  <!-- ═══ MAIN GRID ═══ -->
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;">
 
-            <a href="/teacher/certificate/{{ cert.id }}" 
-               class="text-blue-400 hover:text-blue-300 font-semibold">
-               View Certificate →
-            </a>
+    <!-- LEFT: Class Accordions -->
+    <div>
+      <h2 style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:.04em;margin-bottom:18px;display:flex;align-items:center;gap:8px;">
+        <span style="width:6px;height:6px;background:#94a3b8;border-radius:50%;display:inline-block;"></span>
+        Classes &amp; Students
+      </h2>
+
+      {% if class_data %}
+        {% for class in class_data %}
+        <div class="class-card" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;margin-bottom:12px;overflow:hidden;">
+          <!-- Class Header (clickable) -->
+          <button onclick="toggleClass(this)" style="width:100%;background:none;border:none;cursor:pointer;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;text-align:left;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:38px;height:38px;background:linear-gradient(135deg,rgba(148,163,184,0.2),rgba(100,116,139,0.15));border:1px solid rgba(148,163,184,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#cbd5e1;flex-shrink:0;">
+                {{ class.name|slice:":2" }}
+              </div>
+              <div>
+                <p style="font-size:15px;font-weight:700;color:#fff;">{{ class.name }}</p>
+                <p style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px;">{{ class.student_count }} student{{ class.student_count|pluralize }} &nbsp;·&nbsp; {{ class.total_certs }} cert{{ class.total_certs|pluralize }} &nbsp;·&nbsp; avg {{ class.avg_points }} pts</p>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:11px;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.15);color:#94a3b8;padding:3px 10px;border-radius:20px;">{{ class.student_count }} enrolled</span>
+              <svg class="chevron" style="width:16px;height:16px;color:rgba(255,255,255,0.3);transition:transform .3s;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- Student Table (hidden by default) -->
+          <div class="class-body" style="display:none;border-top:1px solid rgba(255,255,255,0.06);">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:rgba(255,255,255,0.03);">
+                  <th style="padding:10px 22px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Student</th>
+                  <th style="padding:10px 16px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Certs</th>
+                  <th style="padding:10px 16px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Points</th>
+                  <th style="padding:10px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Top Category</th>
+                  <th style="padding:10px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Last Upload</th>
+                  <th style="padding:10px 22px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,0.3);">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in class.students %}
+                <tr style="border-top:1px solid rgba(255,255,255,0.04);transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
+                  <td style="padding:14px 22px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:32px;height:32px;background:linear-gradient(135deg,rgba(99,102,241,0.3),rgba(148,163,184,0.15));border:1px solid rgba(99,102,241,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#a5b4fc;flex-shrink:0;">
+                        {{ student.user.first_name|slice:":1"|upper }}
+                      </div>
+                      <div>
+                        <p style="font-size:13px;font-weight:600;color:#fff;">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+                        <p style="font-size:10px;color:rgba(255,255,255,0.35);">{{ student.user.email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="padding:14px 16px;text-align:center;">
+                    <span style="font-size:14px;font-weight:700;color:#e2e8f0;">{{ student.cert_count }}</span>
+                  </td>
+                  <td style="padding:14px 16px;text-align:center;">
+                    <span style="font-size:14px;font-weight:700;{% if student.total_points >= 80 %}color:#4ade80;{% elif student.total_points >= 40 %}color:#fbbf24;{% else %}color:#f87171;{% endif %}">
+                      {{ student.total_points }}
+                    </span>
+                  </td>
+                  <td style="padding:14px 16px;">
+                    <span style="font-size:11px;background:rgba(148,163,184,0.08);border:1px solid rgba(148,163,184,0.12);color:#94a3b8;padding:2px 10px;border-radius:12px;">{{ student.top_category }}</span>
+                  </td>
+                  <td style="padding:14px 16px;">
+                    <span style="font-size:11px;color:rgba(255,255,255,0.35);">
+                      {% if student.latest_upload %}{{ student.latest_upload|date:"d M Y" }}{% else %}—{% endif %}
+                    </span>
+                  </td>
+                  <td style="padding:14px 22px;text-align:right;">
+                    <!-- Expand student certs inline -->
+                    <button onclick="toggleStudentCerts(this)" data-uid="{{ student.user.id }}" style="font-size:11px;font-weight:600;color:#93c5fd;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);padding:5px 14px;border-radius:10px;cursor:pointer;transition:background .2s;" onmouseover="this.style.background='rgba(59,130,246,0.2)'" onmouseout="this.style.background='rgba(59,130,246,0.1)'">
+                      View Certs ↓
+                    </button>
+                  </td>
+                </tr>
+                <!-- Student's certificates row (hidden) -->
+                <tr class="cert-row" id="certs-{{ student.user.id }}" style="display:none;">
+                  <td colspan="6" style="padding:0 22px 16px;">
+                    <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;">
+                      {% if student.certs %}
+                        <table style="width:100%;border-collapse:collapse;">
+                          <thead>
+                            <tr style="background:rgba(255,255,255,0.04);">
+                              <th style="padding:8px 16px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);">Certificate</th>
+                              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);">Category</th>
+                              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);">Organization</th>
+                              <th style="padding:8px 12px;text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);">Pts</th>
+                              <th style="padding:8px 12px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);">Date</th>
+                              <th style="padding:8px 16px;text-align:right;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.25);"></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {% for cert in student.certs %}
+                            <tr style="border-top:1px solid rgba(255,255,255,0.04);">
+                              <td style="padding:10px 16px;">
+                                <p style="font-size:12px;font-weight:600;color:#e2e8f0;">{{ cert.activity_type|default:"Untitled" }}</p>
+                              </td>
+                              <td style="padding:10px 12px;">
+                                <span style="font-size:10px;color:rgba(255,255,255,0.45);">{{ cert.category|default:"—" }}</span>
+                              </td>
+                              <td style="padding:10px 12px;">
+                                <span style="font-size:10px;color:rgba(255,255,255,0.45);">{{ cert.organization|default:"—" }}</span>
+                              </td>
+                              <td style="padding:10px 12px;text-align:center;">
+                                <span style="font-size:12px;font-weight:700;color:#4ade80;">{{ cert.points }}</span>
+                              </td>
+                              <td style="padding:10px 12px;">
+                                <span style="font-size:10px;color:rgba(255,255,255,0.35);">{{ cert.uploaded_at|date:"d M Y" }}</span>
+                              </td>
+                              <td style="padding:10px 16px;text-align:right;">
+                                <a href="/teacher/certificate/{{ cert.id }}/" style="font-size:10px;font-weight:600;color:#93c5fd;text-decoration:none;opacity:.8;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.8'">View →</a>
+                              </td>
+                            </tr>
+                            {% endfor %}
+                          </tbody>
+                        </table>
+                      {% else %}
+                        <p style="padding:16px;font-size:12px;color:rgba(255,255,255,0.3);text-align:center;">No certificates uploaded.</p>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="padding:20px;text-align:center;font-size:12px;color:rgba(255,255,255,0.3);">No students in this class.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
-    {% endfor %}
+        {% empty %}
+        <div style="text-align:center;padding:60px 20px;background:rgba(255,255,255,0.02);border:2px dashed rgba(255,255,255,0.08);border-radius:24px;">
+          <p style="font-size:2rem;margin-bottom:12px;">🎓</p>
+          <p style="color:rgba(255,255,255,0.4);font-size:14px;">No student certificates have been uploaded yet.</p>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center;padding:60px 20px;background:rgba(255,255,255,0.02);border:2px dashed rgba(255,255,255,0.08);border-radius:24px;">
+          <p style="font-size:2rem;margin-bottom:12px;">📂</p>
+          <p style="color:rgba(255,255,255,0.4);font-size:14px;">No student certificates have been uploaded yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div style="position:sticky;top:90px;display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Recent Activity -->
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:20px 22px;">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px;">Recent Uploads</h3>
+        {% for cert in recent_certs %}
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+          <div style="width:28px;height:28px;background:rgba(148,163,184,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#94a3b8;flex-shrink:0;">
+            {{ cert.user.first_name|slice:":1"|upper }}
+          </div>
+          <div style="min-width:0;">
+            <p style="font-size:12px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ cert.user.first_name }}</p>
+            <p style="font-size:10px;color:rgba(255,255,255,0.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ cert.activity_type|default:"Certificate" }}</p>
+          </div>
+          <div style="margin-left:auto;flex-shrink:0;">
+            <span style="font-size:11px;font-weight:700;color:#4ade80;">+{{ cert.points }}</span>
+          </div>
+        </div>
+        {% empty %}
+        <p style="font-size:12px;color:rgba(255,255,255,0.3);text-align:center;padding:12px 0;">No uploads yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Top 5 Leaderboard -->
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:20px 22px;">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px;">🏆 Leaderboard</h3>
+        {% for student in top_students %}
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="font-size:12px;font-weight:800;color:{% if forloop.counter == 1 %}#fbbf24{% elif forloop.counter == 2 %}#94a3b8{% elif forloop.counter == 3 %}#fb923c{% else %}rgba(255,255,255,0.25){% endif %};width:18px;flex-shrink:0;">{{ forloop.counter }}</span>
+          <p style="font-size:12px;font-weight:600;color:#e2e8f0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+          <span style="font-size:12px;font-weight:700;color:#4ade80;flex-shrink:0;">{{ student.total_points }}</span>
+        </div>
+        {% empty %}
+        <p style="font-size:12px;color:rgba(255,255,255,0.3);">No data yet.</p>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
 </div>
 
+<script>
+function toggleClass(btn) {
+  var body = btn.parentElement.querySelector('.class-body');
+  var chevron = btn.querySelector('.chevron');
+  var open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  chevron.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+function toggleStudentCerts(btn) {
+  var uid = btn.getAttribute('data-uid');
+  var row = document.getElementById('certs-' + uid);
+  var open = row.style.display !== 'none';
+  row.style.display = open ? 'none' : 'table-row';
+  btn.textContent = open ? 'View Certs ↓' : 'Hide ↑';
+}
+</script>
 {% endblock %}

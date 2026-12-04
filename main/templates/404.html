@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>404 – Lost in The Void | CertVault</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% load static %}
+  <script src="{% static 'aurora-bg.js' %}"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{min-height:100vh;background:#050812;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#fff;user-select:none;}
+    /* Vignette */
+    .vignette{position:fixed;inset:0;z-index:5;pointer-events:none;
+      background:radial-gradient(circle at center,transparent 0%,rgba(0,0,0,0.6) 100%);}
+    /* Grid overlay */
+    .grid-overlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.025;
+      background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);
+      background-size:50px 50px;}
+    /* Planet */
+    .planet{position:fixed;top:5%;right:8%;width:clamp(80px,12vw,180px);height:clamp(80px,12vw,180px);
+      border-radius:50%;background:linear-gradient(135deg,#4f46e5,#1e1b4b,#0f172a);
+      box-shadow:0 0 50px rgba(79,70,229,0.4);z-index:6;pointer-events:none;
+      animation:planet-drift 20s ease-in-out infinite alternate;}
+    .planet::after{content:'';position:absolute;top:15%;left:20%;width:35%;height:35%;
+      background:rgba(255,255,255,0.15);border-radius:50%;filter:blur(8px);}
+    @keyframes planet-drift{0%{transform:translate(0,0);}100%{transform:translate(-20px,20px);}}
+    /* Stars */
+    .stars{position:fixed;inset:0;z-index:3;pointer-events:none;}
+    .star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite var(--delay);}
+    @keyframes twinkle{0%,100%{opacity:.2;transform:scale(1);}50%{opacity:.85;transform:scale(1.2);}}
+    /* Content */
+    .content{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+      padding:2rem;gap:clamp(2rem,6vw,5rem);flex-wrap:wrap;}
+    /* Text side */
+    .text-side{flex:1;min-width:280px;max-width:500px;}
+    .error-label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+      color:#818cf8;margin-bottom:12px;}
+    .headline{font-size:clamp(2.5rem,7vw,5.5rem);font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#fff;margin-bottom:16px;}
+    .headline .gradient{background:linear-gradient(135deg,#818cf8,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .subtext{font-size:clamp(14px,1.8vw,18px);color:rgba(255,255,255,0.45);line-height:1.7;max-width:360px;margin-bottom:32px;}
+    .btn-home{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:9999px;
+      color:#fff;font-size:14px;font-weight:700;text-decoration:none;
+      box-shadow:0 0 24px rgba(79,70,229,0.5);transition:all .3s;cursor:pointer;border:none;}
+    .btn-home:hover{box-shadow:0 0 40px rgba(79,70,229,0.7);transform:scale(1.05);}
+    .btn-home svg{width:16px;height:16px;transition:transform .2s;}
+    .btn-home:hover svg{transform:translateX(4px);}
+    /* Astronaut */
+    .astro-side{flex:1;min-width:240px;max-width:420px;display:flex;align-items:center;justify-content:center;position:relative;}
+    .ring1,.ring2{position:absolute;border-radius:50%;pointer-events:none;}
+    .ring1{width:280px;height:280px;border:1px solid rgba(99,102,241,0.2);
+      animation:ring-pulse 4s ease-in-out infinite;}
+    .ring2{width:380px;height:380px;border:1px dashed rgba(6,182,212,0.1);
+      animation:ring-rotate 20s linear infinite;}
+    @keyframes ring-pulse{0%,100%{opacity:.15;transform:scale(1);}50%{opacity:.4;transform:scale(1.08);}}
+    @keyframes ring-rotate{to{transform:rotate(360deg);}}
+    .astronaut-wrap{animation:float 6s ease-in-out infinite;cursor:help;position:relative;z-index:2;}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0deg);}33%{transform:translateY(-18px) rotate(2deg);}66%{transform:translateY(-8px) rotate(-2deg);}}
+    .astronaut-wrap svg{width:clamp(180px,30vw,320px);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.5));}
+    .speech-bubble{position:absolute;top:-48px;right:10px;background:#fff;color:#0f172a;
+      padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;
+      box-shadow:0 10px 30px rgba(0,0,0,0.3);opacity:0;transform:translateY(8px) scale(.92);
+      transition:all .25s;pointer-events:none;white-space:nowrap;}
+    .speech-bubble::after{content:'';position:absolute;bottom:-6px;left:14px;
+      width:12px;height:12px;background:#fff;transform:rotate(45deg);}
+    .astronaut-wrap:hover .speech-bubble{opacity:1;transform:translateY(0) scale(1);}
+    .astronaut-wrap:hover .visor{fill:#3b82f6 !important;}
+    .astronaut-wrap:hover .arm-left{d:path("M70,80 Q40,60 30,80") !important;}
+  </style>
+</head>
+<body>
+<div class="grid-overlay"></div>
+<div class="vignette"></div>
+<div class="planet"></div>
+<div class="stars" id="stars"></div>
+
+<div class="content">
+  <!-- Text -->
+  <div class="text-side">
+    <p class="error-label">Error Code 404</p>
+    <h1 class="headline">
+      Lost in<br>
+      <span class="gradient">The Void</span>
+    </h1>
+    <p class="subtext">Houston, we have a problem. The coordinates you're looking for don't seem to exist in this sector.</p>
+    <a href="/" class="btn-home">
+      Return to Base
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Astronaut -->
+  <div class="astro-side">
+    <div class="ring1"></div>
+    <div class="ring2"></div>
+    <div class="astronaut-wrap">
+      <div class="speech-bubble">Are we there yet?</div>
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse cx="100" cy="185" rx="30" ry="5" fill="rgba(0,0,0,0.35)"/>
+        <!-- Backpack -->
+        <rect x="60" y="60" width="80" height="90" rx="10" fill="#cbd5e1"/>
+        <!-- Body -->
+        <path d="M70,50 Q100,40 130,50 L130,140 Q100,150 70,140 Z" fill="#f1f5f9"/>
+        <!-- Helmet outline -->
+        <circle cx="100" cy="70" r="35" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
+        <!-- Visor -->
+        <path class="visor" d="M80,65 Q100,55 120,65 Q120,90 100,90 Q80,90 80,65" fill="#0f172a" style="transition:fill .3s;"/>
+        <!-- Visor reflection -->
+        <path d="M85,65 Q95,60 100,65" stroke="rgba(255,255,255,0.4)" stroke-width="2" fill="none"/>
+        <!-- Arm left -->
+        <path class="arm-left" d="M70,80 Q50,100 60,120" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round" fill="none" style="transition:d .4s;"/>
+        <!-- Arm right -->
+        <path d="M130,80 Q150,100 140,120" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <!-- Legs -->
+        <path d="M85,140 L85,170" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+        <path d="M115,140 L115,160" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+// Stars
+(function(){
+  var c=document.getElementById('stars');
+  for(var i=0;i<40;i++){
+    var s=document.createElement('div');
+    s.className='star';
+    var sz=Math.random()*2.5+0.8;
+    var delay=-(Math.random()*4);
+    s.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+(Math.random()*100)+'%;left:'+(Math.random()*100)+'%;--d:'+(Math.random()*3+2)+'s;--delay:'+delay+'s;';
+    c.appendChild(s);
+  }
+})();
+// Parallax
+document.addEventListener('mousemove',function(e){
+  var mx=e.clientX/window.innerWidth-.5;
+  var my=e.clientY/window.innerHeight-.5;
+  var planet=document.querySelector('.planet');
+  if(planet) planet.style.transform='translate('+(mx*30)+'px,'+(my*30)+'px)';
+  var astro=document.querySelector('.astro-side');
+  if(astro) astro.style.transform='translate('+(mx*-20)+'px,'+(my*-20)+'px)';
+  var txt=document.querySelector('.text-side');
+  if(txt) txt.style.transform='translate('+(mx*12)+'px,'+(my*12)+'px)';
+});
+</script>
+</body>
+</html>

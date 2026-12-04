@@ -1,196 +1,178 @@
 {% extends "layout.html" %}
-{% block title %}Analytics{% endblock %}
-
+{% block title %}Analytics — CertVault{% endblock %}
 {% block content %}
-<div class="max-w-6xl mx-auto space-y-10">
-    
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+.an-card{background:rgba(14,14,28,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:20px;backdrop-filter:blur(20px);}
+.an-stat{background:rgba(14,14,28,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:22px 24px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;}
+.an-stat:hover{transform:translateY(-3px);}
+.an-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:8px;}
+.an-val{font-size:2.4rem;font-weight:900;color:#fff;line-height:1;}
+.an-sub{font-size:11px;color:rgba(255,255,255,0.3);margin-top:6px;}
+.skill-tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin:3px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.2);color:#a5b4fc;}
+.weak-tag{background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.2);color:#fdba74;}
+.sugg-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);margin-bottom:10px;}
+</style>
+
+<div style="max-width:1300px;margin:0 auto;padding-bottom:80px;">
+
+  <!-- Page Header -->
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
+    <div>
+      <p style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:6px;">Performance Intelligence</p>
+      <h1 style="font-size:clamp(2rem,5vw,3rem);font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1;">Analytics <span style="background:linear-gradient(135deg,#818cf8,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Dashboard</span></h1>
+    </div>
+    <div style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:6px 14px;border-radius:20px;letter-spacing:.06em;">Last Updated: Just Now</div>
+  </div>
+
+  <!-- KPI Row -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:32px;">
+    <div class="an-stat" onmouseover="this.style.borderColor='rgba(99,102,241,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(99,102,241,0.1);border-radius:50%;filter:blur(20px);"></div>
+      <p class="an-label" style="color:rgba(129,140,248,.8);">Vault Volume</p>
+      <p class="an-val" id="certCounter">0</p>
+      <p class="an-sub">Certificates</p>
+    </div>
+    <div class="an-stat" onmouseover="this.style.borderColor='rgba(251,191,36,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(251,191,36,0.08);border-radius:50%;filter:blur(20px);"></div>
+      <p class="an-label" style="color:rgba(253,224,71,.8);">KTU Points</p>
+      <p class="an-val" id="pointsCounter">0</p>
+      <p class="an-sub">Activity score</p>
+    </div>
+    <div class="an-stat" onmouseover="this.style.borderColor='rgba(74,222,128,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(74,222,128,0.08);border-radius:50%;filter:blur(20px);"></div>
+      <p class="an-label" style="color:rgba(74,222,128,.8);">Goal Progress</p>
+      <p class="an-val">{{ ktu_progress }}<span style="font-size:1.2rem;">%</span></p>
+      <div style="width:100%;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;margin-top:10px;overflow:hidden;">
+        <div style="height:100%;width:{{ ktu_progress }}%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:2px;transition:width 1.5s ease;"></div>
+      </div>
+    </div>
+    <div class="an-stat" onmouseover="this.style.borderColor='rgba(167,139,250,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(167,139,250,0.08);border-radius:50%;filter:blur(20px);"></div>
+      <p class="an-label" style="color:rgba(167,139,250,.8);">Eco Level</p>
+      <p class="an-val" style="font-size:1.5rem;">{{ sustainability.level }}</p>
+      <p class="an-sub">ASI: {{ sustainability.asi }}/100</p>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:20px;margin-bottom:24px;">
+    <!-- Doughnut -->
+    <div class="an-card" style="padding:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+        <h2 style="font-size:14px;font-weight:700;color:#fff;">Portfolio Mix</h2>
+        <span style="font-size:9px;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.08);padding:3px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.1em;">Category</span>
+      </div>
+      <div style="position:relative;height:260px;"><canvas id="categoryChart"></canvas></div>
+    </div>
+    <!-- Area Chart -->
+    <div class="an-card" style="padding:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+        <h2 style="font-size:14px;font-weight:700;color:#fff;">Upload Momentum</h2>
+        <span style="font-size:9px;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.08);padding:3px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.1em;">Timeline</span>
+      </div>
+      <div style="position:relative;height:260px;"><canvas id="uploadChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SDG Radar + Skills -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+    <!-- SDG Breakdown -->
+    <div class="an-card" style="padding:28px;">
+      <h2 style="font-size:14px;font-weight:700;color:#fff;margin-bottom:20px;">🌍 SDG Alignment Score</h2>
+      {% with sdg=sdg_data %}
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        {% for goal,pts in sdg_data.items %}
         <div>
-            <h1 class="text-4xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                <span class="p-2 bg-blue-600/20 rounded-lg text-blue-400">📊</span>
-                Analytics Dashboard
-            </h1>
-            <p class="text-gray-400 mt-2 font-medium">Real-time insights into your CertVault activity</p>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <span style="font-size:11px;color:rgba(255,255,255,0.55);">SDG {{ goal }}</span>
+            <span style="font-size:11px;font-weight:700;color:#fff;">{{ pts }} certs</span>
+          </div>
+          <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:{% widthratio pts 10 100 %}%;background:linear-gradient(90deg,#818cf8,#67e8f9);border-radius:3px;min-width:{% if pts > 0 %}8px{% else %}0{% endif %};"></div>
+          </div>
         </div>
-        <div class="text-xs font-mono text-gray-500 uppercase tracking-widest bg-white/5 px-3 py-1 rounded-full border border-white/10">
-            Last Updated: Just Now
-        </div>
+        {% endfor %}
+      </div>
+      {% endwith %}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="group relative overflow-hidden bg-gradient-to-br from-gray-900 to-black p-6 rounded-3xl border border-white/10 shadow-2xl transition-all hover:border-blue-500/50">
-            <div class="absolute -right-8 -top-8 w-32 h-32 bg-blue-600/10 blur-[50px] rounded-full group-hover:bg-blue-600/20 transition-all"></div>
-            <p class="text-blue-400 text-xs font-bold uppercase tracking-widest mb-1">Vault Volume</p>
-            <div class="flex items-baseline gap-2">
-                <h2 id="certCounter" class="text-4xl font-bold text-white">0</h2>
-                <span class="text-gray-500 text-sm font-medium">Files</span>
-            </div>
-            <div class="mt-4 flex items-center text-[10px] text-green-400 font-bold bg-green-400/10 w-fit px-2 py-0.5 rounded-full">
-                ↑ ACTIVE STORAGE
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden bg-gradient-to-br from-gray-900 to-black p-6 rounded-3xl border border-white/10 shadow-2xl transition-all hover:border-yellow-500/50">
-            <div class="absolute -right-8 -top-8 w-32 h-32 bg-yellow-500/10 blur-[50px] rounded-full group-hover:bg-yellow-500/20 transition-all"></div>
-            <p class="text-yellow-500 text-xs font-bold uppercase tracking-widest mb-1">Reputation Score</p>
-            <div class="flex items-baseline gap-2">
-                <h2 id="pointsCounter" class="text-4xl font-bold text-white">0</h2>
-                <span class="text-gray-500 text-sm font-medium">Pts</span>
-            </div>
-            <p class="mt-4 text-[11px] text-gray-400">Total accumulated activity points</p>
-        </div>
-
-        <div class="group relative overflow-hidden bg-gradient-to-br from-gray-900 to-black p-6 rounded-3xl border border-white/10 shadow-2xl transition-all hover:border-green-500/50">
-            <div class="absolute -right-8 -top-8 w-32 h-32 bg-green-500/10 blur-[50px] rounded-full group-hover:bg-green-500/20 transition-all"></div>
-            <p class="text-green-400 text-xs font-bold uppercase tracking-widest mb-1">Eco Influence</p>
-            <h2 class="text-4xl font-bold text-white tracking-tight">
-                {{ sustainability.level }}
-            </h2>
-            <div class="mt-4 w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-green-500 h-full w-[70%]" style="box-shadow: 0 0 10px #22c55e;"></div>
-            </div>
-        </div>
+    <!-- KTU Category Breakdown -->
+    <div class="an-card" style="padding:28px;">
+      <h2 style="font-size:14px;font-weight:700;color:#fff;margin-bottom:20px;">📋 KTU Category Points</h2>
+      <div id="ktu-cat-list" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
+  </div>
+  <script>
+  (function(){
+    var labels = {{ category_labels|safe }};
+    var values = {{ category_values|safe }};
+    var container = document.getElementById('ktu-cat-list');
+    labels.forEach(function(label, i){
+      var val = values[i] || 0;
+      var maxW = val > 0 ? Math.min(100, val * 40) + '%' : '0%';
+      container.innerHTML += '<div>' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">' +
+          '<span style="font-size:10px;color:rgba(255,255,255,0.5);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + label + '</span>' +
+          '<span style="font-size:11px;font-weight:700;color:#4ade80;">' + val + '</span>' +
+        '</div>' +
+        '<div style="height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">' +
+          '<div style="height:100%;width:' + maxW + ';background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:2px;"></div>' +
+        '</div>' +
+      '</div>';
+    });
+  })();
+  </script>
+  </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-xl">
-            <div class="flex justify-between items-center mb-8">
-                <h2 class="text-lg font-bold text-white">📁 Portfolio Mix</h2>
-                <span class="text-[10px] text-gray-500 uppercase font-bold border border-white/10 px-2 py-1 rounded">Doughnut Analysis</span>
-            </div>
-            <div class="relative h-[300px]">
-                <canvas id="categoryChart"></canvas>
-            </div>
-        </div>
 
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-xl">
-            <div class="flex justify-between items-center mb-8">
-                <h2 class="text-lg font-bold text-white">📈 Momentum</h2>
-                <span class="text-[10px] text-gray-500 uppercase font-bold border border-white/10 px-2 py-1 rounded">Gradient Area Chart</span>
-            </div>
-            <div class="relative h-[300px]">
-                <canvas id="uploadChart"></canvas>
-            </div>
-        </div>
-
+  <!-- Activity Log -->
+  <div class="an-card" style="padding:28px;">
+    <h2 style="font-size:14px;font-weight:700;color:#fff;margin-bottom:20px;">🔔 System Activity Log</h2>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <div style="width:8px;height:8px;border-radius:50%;background:#818cf8;box-shadow:0 0 8px #818cf8;flex-shrink:0;"></div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.55);">Vault scan completed — <strong style="color:#fff;">{{ total_certificates }}</strong> certificate{{ total_certificates|pluralize }} indexed</p>
+        <span style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.2);">Now</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <div style="width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex-shrink:0;"></div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.55);">Eco-footprint calculated — ASI Index <strong style="color:#4ade80;">{{ sustainability.asi }}/100</strong></p>
+        <span style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.2);">Sync</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <div style="width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b;flex-shrink:0;"></div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.55);">KTU goal tracker — <strong style="color:#fbbf24;">{{ ktu_progress }}%</strong> complete ({{ total_points }}/100 pts)</p>
+        <span style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.2);">Live</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 0;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#67e8f9;box-shadow:0 0 8px #67e8f9;flex-shrink:0;"></div>
+        <p style="font-size:12px;color:rgba(255,255,255,0.55);">SDG alignment engine — <strong style="color:#67e8f9;">5 goals</strong> mapped to your credentials</p>
+        <span style="margin-left:auto;font-size:10px;color:rgba(255,255,255,0.2);">Auto</span>
+      </div>
     </div>
+  </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <div class="lg:col-span-2 bg-gradient-to-r from-blue-900/20 to-indigo-900/20 border border-blue-500/20 p-8 rounded-3xl">
-            <h2 class="text-lg font-bold text-blue-400 mb-6 flex items-center gap-2">
-                <span>💡</span> Growth Roadmap
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {% for s in suggestions %}
-                <div class="flex items-start gap-3 p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition cursor-default">
-                    <span class="text-blue-500 mt-1">✦</span>
-                    <p class="text-sm text-gray-300 leading-relaxed">{{ s }}</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <div class="bg-white/5 border border-white/10 p-8 rounded-3xl">
-            <h2 class="text-lg font-bold text-white mb-6">🔔 Recent</h2>
-            <div class="space-y-6">
-                <div class="flex items-center gap-4">
-                    <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></div>
-                    <p class="text-xs text-gray-400">Vault scan completed successfully</p>
-                </div>
-                <div class="flex items-center gap-4 text-opacity-50">
-                    <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]"></div>
-                    <p class="text-xs text-gray-400">Sustainability badge "Pioneer" earned</p>
-                </div>
-                <div class="flex items-center gap-4">
-                    <div class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></div>
-                    <p class="text-xs text-gray-400">New certificate uploaded: Professional Development</p>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-    // ================= Modern Counter Animation =================
-    function animateValue(id, end, duration = 1500) {
-        const obj = document.getElementById(id);
-        if (!obj || end === 0) return;
-        
-        let startTimestamp = null;
-        const step = (timestamp) => {
-            if (!startTimestamp) startTimestamp = timestamp;
-            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-            obj.innerHTML = Math.floor(progress * end);
-            if (progress < 1) {
-                window.requestAnimationFrame(step);
-            }
-        };
-        window.requestAnimationFrame(step);
-    }
+function animateValue(id,end){
+  var obj=document.getElementById(id);if(!obj||end===0)return;
+  var start=null;
+  function step(ts){if(!start)start=ts;var p=Math.min((ts-start)/1500,1);obj.textContent=Math.floor(p*end);if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+animateValue('pointsCounter',{{ total_points|default:0 }});
+animateValue('certCounter',{{ total_certificates|default:0 }});
 
-    animateValue("pointsCounter", {{ total_points|default:0 }});
-    animateValue("certCounter", {{ total_certificates|default:0 }});
+// Doughnut
+var dCtx=document.getElementById('categoryChart').getContext('2d');
+new Chart(dCtx,{type:'doughnut',data:{labels:{{ category_labels|safe }},datasets:[{data:{{ category_values|safe }},backgroundColor:['#818cf8','#67e8f9','#4ade80','#f59e0b','#f472b6','#fb923c','#a78bfa','#34d399'],borderWidth:0,hoverOffset:18}]},options:{cutout:'72%',maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.5)',padding:16,usePointStyle:true,font:{size:10}}}}}});
 
-    // ================= CATEGORY DOUGHNUT =================
-    const categoryCtx = document.getElementById("categoryChart").getContext("2d");
-    new Chart(categoryCtx, {
-        type: "doughnut",
-        data: {
-            labels: {{ category_labels|safe }},
-            datasets: [{
-                data: {{ category_values|safe }},
-                backgroundColor: [
-                    '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'
-                ],
-                borderWidth: 0,
-                hoverOffset: 20
-            }]
-        },
-        options: {
-            cutout: '75%',
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: "bottom",
-                    labels: { color: "#9ca3af", padding: 20, usePointStyle: true, font: { size: 11 } }
-                }
-            }
-        }
-    });
-
-    // ================= GRADIENT AREA CHART =================
-    const uploadCtx = document.getElementById("uploadChart").getContext("2d");
-    const gradient = uploadCtx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)');
-    gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
-
-    new Chart(uploadCtx, {
-        type: "line",
-        data: {
-            labels: {{ upload_labels|safe }},
-            datasets: [{
-                data: {{ upload_values|safe }},
-                borderColor: '#3b82f6',
-                borderWidth: 3,
-                fill: true,
-                backgroundColor: gradient,
-                tension: 0.4,
-                pointRadius: 4,
-                pointBackgroundColor: '#3b82f6'
-            }]
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                x: { grid: { display: false }, ticks: { color: "#6b7280" } },
-                y: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#6b7280" }, beginAtZero: true }
-            }
-        }
-    });
+// Area
+var aCtx=document.getElementById('uploadChart').getContext('2d');
+var g=aCtx.createLinearGradient(0,0,0,260);g.addColorStop(0,'rgba(129,140,248,0.35)');g.addColorStop(1,'rgba(129,140,248,0)');
+new Chart(aCtx,{type:'line',data:{labels:{{ upload_labels|safe }},datasets:[{data:{{ upload_values|safe }},borderColor:'#818cf8',borderWidth:2.5,fill:true,backgroundColor:g,tension:0.45,pointRadius:4,pointBackgroundColor:'#818cf8',pointBorderColor:'#0a0a1f',pointBorderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'rgba(255,255,255,0.3)',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(255,255,255,0.3)',font:{size:10}},beginAtZero:true}}}});
 </script>
 {% endblock %}

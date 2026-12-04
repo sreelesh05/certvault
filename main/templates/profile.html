@@ -1,144 +1,205 @@
 {% extends "layout.html" %}
-{% block title %}Profile{% endblock %}
-
+{% block title %}Profile — CertVault{% endblock %}
 {% block content %}
-<div class="max-w-6xl mx-auto space-y-8 pb-10">
+<style>
+.pr-card{background:rgba(14,14,28,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:20px;backdrop-filter:blur(20px);padding:24px;}
+.pr-label{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:4px;}
+.pr-val{font-size:14px;font-weight:600;color:#f0f0f0;}
+.pr-bar-wrap{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-top:8px;}
+.pr-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,#818cf8,#67e8f9);}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.2);color:#a5b4fc;margin:3px;}
+</style>
+<div style="max-width:1300px;margin:0 auto;padding-bottom:80px;">
 
-    <div class="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-purple-700 to-blue-800 p-1 rounded-[2.5rem] shadow-2xl">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[80px] rounded-full -mr-20 -mt-20"></div>
-        <div class="absolute bottom-0 left-0 w-40 h-40 bg-blue-400/20 blur-[60px] rounded-full -ml-10 -mb-10"></div>
-
-        <div class="relative bg-black/10 backdrop-blur-md p-8 md:p-12 rounded-[2.4rem] flex flex-col md:flex-row items-center gap-8">
-            <div class="relative group">
-                <div class="absolute inset-0 bg-gradient-to-tr from-green-400 to-blue-500 rounded-full animate-spin-slow opacity-70 blur-sm"></div>
-                <div class="relative w-28 h-28 rounded-full bg-gray-900 border-4 border-white/20 flex items-center justify-center text-4xl font-black text-white shadow-2xl">
-                    {{ user.first_name|slice:":1"|upper }}
-                </div>
-                <div class="absolute -bottom-2 -right-2 bg-green-500 text-black text-[10px] font-bold px-2 py-1 rounded-lg shadow-lg">
-                    LVL {{ sustainability.level|slice:":1" }}
-                </div>
-            </div>
-
-            <div class="text-center md:text-left">
-                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight">{{ user.first_name }}</h1>
-                <p class="text-indigo-200 font-medium flex items-center justify-center md:justify-start gap-2 mt-1">
-                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                    {{ user.email }}
-                </p>
-                <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-3">
-                    <span class="px-3 py-1 bg-white/10 rounded-full text-xs font-bold text-white border border-white/10 uppercase tracking-tighter">Student Account</span>
-                    <span class="px-3 py-1 bg-indigo-500/20 rounded-full text-xs font-bold text-indigo-300 border border-indigo-500/30 uppercase tracking-tighter">Verified Member</span>
-                </div>
-            </div>
-
-            <div class="md:ml-auto grid grid-cols-2 gap-4">
-                <div class="bg-white/5 backdrop-blur-xl p-4 rounded-3xl border border-white/10 text-center min-w-[120px]">
-                    <p class="text-indigo-200 text-[10px] font-bold uppercase">Points</p>
-                    <p class="text-3xl font-black text-white">{{ total_points }}</p>
-                </div>
-                <div class="bg-white/5 backdrop-blur-xl p-4 rounded-3xl border border-white/10 text-center min-w-[120px]">
-                    <p class="text-green-300 text-[10px] font-bold uppercase">ASI Index</p>
-                    <p class="text-3xl font-black text-white">{{ sustainability.asi }}</p>
-                </div>
-            </div>
+  <!-- Hero Banner -->
+  <div style="background:linear-gradient(135deg,rgba(79,70,229,0.3),rgba(124,58,237,0.2),rgba(99,102,241,0.15));border:1px solid rgba(99,102,241,0.25);border-radius:28px;padding:32px 36px;margin-bottom:28px;position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:rgba(129,140,248,0.12);border-radius:50%;filter:blur(50px);"></div>
+    <div style="position:absolute;bottom:-30px;left:200px;width:150px;height:150px;background:rgba(103,232,249,0.08);border-radius:50%;filter:blur(40px);"></div>
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+      <!-- Avatar -->
+      <div style="position:relative;flex-shrink:0;">
+        <div style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#fff;font-family:'Anton',sans-serif;border:3px solid rgba(255,255,255,0.15);box-shadow:0 0 30px rgba(99,102,241,0.4);">{{ user.first_name|slice:":1"|upper }}</div>
+        <div style="position:absolute;bottom:-4px;right:-4px;background:#22c55e;width:22px;height:22px;border-radius:50%;border:2px solid #0a0a0f;display:flex;align-items:center;justify-content:center;">
+          <div style="width:8px;height:8px;background:#fff;border-radius:50%;animation:pulse 2s infinite;"></div>
         </div>
+      </div>
+      <!-- Name & info -->
+      <div style="flex:1;min-width:200px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          <h1 style="font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;color:#fff;letter-spacing:-.02em;">{{ user.get_full_name|default:user.username }}</h1>
+          <span style="font-size:9px;font-weight:700;padding:3px 10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25);border-radius:20px;color:#4ade80;letter-spacing:.12em;text-transform:uppercase;">Active</span>
+        </div>
+        <p style="font-size:13px;color:rgba(255,255,255,0.45);margin-bottom:10px;">{{ user.email }}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="badge" style="background:rgba(79,70,229,0.15);border-color:rgba(79,70,229,0.3);color:#c4b5fd;">{% if user.profile.is_teacher %}Faculty{% else %}Student{% endif %}</span>
+          {% if user.profile.department %}<span class="badge">{{ user.profile.department }}</span>{% endif %}
+          {% if user.profile.college_name %}<span class="badge">{{ user.profile.college_name }}</span>{% endif %}
+          {% if user.profile.semester %}<span class="badge">Sem {{ user.profile.semester }}</span>{% endif %}
+          <span class="badge" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.2);color:#4ade80;">Verified Member</span>
+        </div>
+      </div>
+      <!-- Quick stats -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;min-width:300px;">
+        <div style="text-align:center;background:rgba(0,0,0,0.3);border-radius:16px;padding:16px 12px;border:1px solid rgba(255,255,255,0.08);">
+          <p style="font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:4px;">KTU Pts</p>
+          <p style="font-size:2rem;font-weight:900;color:#fbbf24;">{{ total_points }}</p>
+        </div>
+        <div style="text-align:center;background:rgba(0,0,0,0.3);border-radius:16px;padding:16px 12px;border:1px solid rgba(255,255,255,0.08);">
+          <p style="font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:4px;">Certs</p>
+          <p style="font-size:2rem;font-weight:900;color:#818cf8;">{{ total_certificates }}</p>
+        </div>
+        <div style="text-align:center;background:rgba(0,0,0,0.3);border-radius:16px;padding:16px 12px;border:1px solid rgba(255,255,255,0.08);">
+          <p style="font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:4px;">ASI</p>
+          <p style="font-size:2rem;font-weight:900;color:#4ade80;">{{ sustainability.asi }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KTU Progress Bar -->
+  <div style="background:rgba(14,14,28,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <p style="font-size:13px;font-weight:700;color:#fff;">KTU Graduation Goal</p>
+        <p style="font-size:11px;color:rgba(255,255,255,0.35);">100 Activity Points required for graduation clearance</p>
+      </div>
+      <div style="text-align:right;">
+        <p style="font-size:24px;font-weight:900;color:{% if total_points >= 100 %}#4ade80{% elif total_points >= 60 %}#fbbf24{% else %}#f87171{% endif %};">{{ total_points }}<span style="font-size:14px;opacity:.5;">/100</span></p>
+        <p style="font-size:10px;color:rgba(255,255,255,0.3);">{% if total_points >= 100 %}Complete ✓{% else %}{{ 100|add:"-0"|floatformat:0 }} pts to go{% endif %}</p>
+      </div>
+    </div>
+    <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+      <div style="height:100%;width:{% if total_points >= 100 %}100{% else %}{{ total_points }}{% endif %}%;background:linear-gradient(90deg,{% if total_points >= 100 %}#22c55e,#4ade80{% elif total_points >= 60 %}#f59e0b,#fbbf24{% else %}#ef4444,#f87171{% endif %});border-radius:4px;transition:width 1.5s ease;box-shadow:0 0 10px rgba(99,102,241,0.3);"></div>
+    </div>
+    <!-- Category mini-bars -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:20px;">
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+        <p style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.1em;">Technical</p>
+        <p style="font-size:1.5rem;font-weight:800;color:#818cf8;">{{ technical_count }}</p>
+      </div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+        <p style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.1em;">Cultural</p>
+        <p style="font-size:1.5rem;font-weight:800;color:#f472b6;">{{ non_technical_count }}</p>
+      </div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+        <p style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.1em;">Leadership</p>
+        <p style="font-size:1.5rem;font-weight:800;color:#fbbf24;">{{ leadership_count }}</p>
+      </div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+        <p style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.1em;">Internship</p>
+        <p style="font-size:1.5rem;font-weight:800;color:#4ade80;">{{ internship_count }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content grid -->
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+
+    <!-- LEFT COL -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- Personal Info -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:18px;">Personal Info</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div><p class="pr-label">Full Name</p><p class="pr-val">{{ user.get_full_name|default:"—" }}</p></div>
+          <div><p class="pr-label">Email</p><p class="pr-val" style="font-size:12px;">{{ user.email }}</p></div>
+          {% if user.profile.department %}<div><p class="pr-label">Department</p><p class="pr-val">{{ user.profile.department }}</p></div>{% endif %}
+          {% if user.profile.college_name %}<div><p class="pr-label">College</p><p class="pr-val">{{ user.profile.college_name }}</p></div>{% endif %}
+          {% if user.profile.class_name %}<div><p class="pr-label">Class / Batch</p><p class="pr-val">{{ user.profile.class_name }}</p></div>{% endif %}
+          {% if user.profile.semester %}<div><p class="pr-label">Semester</p><p class="pr-val">{{ user.profile.semester }}</p></div>{% endif %}
+          {% if user.profile.roll_number %}<div><p class="pr-label">Roll Number</p><p class="pr-val">{{ user.profile.roll_number }}</p></div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Eco Footprint -->
+      <div style="background:rgba(6,30,18,0.88);border:1px solid rgba(34,197,94,0.2);border-radius:20px;padding:24px;">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(74,222,128,0.7);margin-bottom:18px;">🌿 Eco-Footprint</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:rgba(255,255,255,0.45);">Paper Preserved</span><span style="font-size:14px;font-weight:700;color:#fff;">{{ sustainability.paper_saved }} <span style="font-size:10px;opacity:.5;">sheets</span></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:rgba(255,255,255,0.45);">Carbon Saved</span><span style="font-size:14px;font-weight:700;color:#fff;">{{ sustainability.co2_saved }} <span style="font-size:10px;opacity:.5;">kg CO₂</span></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:rgba(255,255,255,0.45);">ASI Index</span><span style="font-size:14px;font-weight:700;color:#4ade80;">{{ sustainability.asi }}/100</span></div>
+          <div class="pr-bar-wrap"><div class="pr-bar" style="width:{{ sustainability.asi }}%;background:linear-gradient(90deg,#22c55e,#4ade80);"></div></div>
+          <p style="font-size:9px;color:rgba(74,222,128,0.6);text-transform:uppercase;letter-spacing:.12em;">Level: {{ sustainability.level }}</p>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:14px;">🏆 Earned Badges</h3>
+        {% for badge in sustainability.achievements %}
+          <span class="badge">{{ badge }}</span>
+        {% empty %}
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);font-style:italic;">Complete activities to unlock badges.</p>
+        {% endfor %}
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <div class="space-y-8">
-            <div class="bg-white/5 border border-white/10 rounded-3xl p-6 shadow-xl">
-                <h2 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                    <span class="text-yellow-400 text-xl">🏆</span> Badges Earned
-                </h2>
-                <div class="flex flex-wrap gap-3">
-                    {% for badge in sustainability.achievements %}
-                        <div class="group relative px-4 py-2 bg-gradient-to-br from-gray-800 to-black border border-white/5 rounded-2xl transition hover:scale-105">
-                            <span class="text-xs font-bold text-gray-300">{{ badge }}</span>
-                            <div class="absolute inset-0 bg-yellow-400/5 opacity-0 group-hover:opacity-100 rounded-2xl transition"></div>
-                        </div>
-                    {% empty %}
-                        <p class="text-xs text-gray-500 italic">Complete activities to unlock badges.</p>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <div class="bg-gradient-to-br from-green-900/40 to-emerald-950/40 border border-green-500/20 rounded-3xl p-6">
-                <h2 class="text-lg font-bold text-green-400 mb-6 flex items-center gap-2">
-                    <span class="text-xl">🌿</span> Eco-Footprint
-                </h2>
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-green-200/60">Paper Preserved</span>
-                        <span class="text-white font-bold">{{ sustainability.paper_saved }} sheets</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-green-200/60">Carbon Saved</span>
-                        <span class="text-white font-bold">{{ sustainability.co2_saved }} kg</span>
-                    </div>
-                    <div class="w-full bg-black/20 h-1.5 rounded-full mt-2">
-                        <div class="bg-green-500 h-full rounded-full" style="width: 85%;"></div>
-                    </div>
-                    <p class="text-[10px] text-green-400 font-bold uppercase mt-2">Level: {{ sustainability.level }}</p>
-                </div>
-            </div>
+    <!-- RIGHT COL -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <!-- Category breakdown -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:20px;">📁 Category Breakdown</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">
+          {% for key,val in category_counts.items %}
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;transition:all .2s;" onmouseover="this.style.background='rgba(99,102,241,0.1)';this.style.borderColor='rgba(99,102,241,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.04)';this.style.borderColor='rgba(255,255,255,0.08)'">
+            <p style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#818cf8;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ key|title }}</p>
+            <p style="font-size:2rem;font-weight:900;color:#fff;">{{ val }}</p>
+          </div>
+          {% empty %}
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);font-style:italic;">No certificates uploaded yet.</p>
+          {% endfor %}
         </div>
+      </div>
 
-        <div class="lg:col-span-2 space-y-8">
-            
-            <div class="bg-white/5 border border-white/10 rounded-3xl p-8">
-                <h2 class="text-xl font-bold text-white mb-8">📁 Category Breakdown</h2>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {% for key, val in category_counts.items %}
-                        <div class="group bg-black/20 border border-white/5 rounded-2xl p-5 hover:bg-indigo-600/10 hover:border-indigo-500/50 transition">
-                            <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">{{ key|title }}</p>
-                            <p class="text-3xl font-black text-white mt-1 group-hover:scale-110 transition-transform origin-left">{{ val }}</p>
-                        </div>
-                    {% endfor %}
-                </div>
+      <!-- Dimension scores -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:20px;">📊 Dimension Performance</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;">
+          {% for key,val in sustainability.scores.items %}
+          {% if key != 'total_certificates' %}
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <span style="font-size:10px;color:rgba(255,255,255,0.45);font-weight:600;text-transform:uppercase;letter-spacing:.06em;">{{ key }}</span>
+              <span style="font-size:11px;font-weight:700;color:#fff;">{{ val }}%</span>
             </div>
-
-            <div class="bg-white/5 border border-white/10 rounded-3xl p-8">
-                <h2 class="text-xl font-bold text-white mb-8">📊 Dimension Performance</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-                    {% for key, val in sustainability.scores.items %}
-                    {% if key != 'total_certificates' %}
-                    <div class="space-y-2">
-                        <div class="flex justify-between text-xs font-bold uppercase tracking-tighter">
-                            <span class="text-gray-400">{{ key }}</span>
-                            <span class="text-white">{{ val }}%</span>
-                        </div>
-                        <div class="w-full bg-white/5 h-2 rounded-lg">
-                            <div class="bg-gradient-to-r from-blue-600 to-indigo-400 h-2 rounded-lg transition-all duration-1000" style="width: {{ val }}%"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-
-            <div class="bg-white/5 border border-white/10 rounded-3xl p-8">
-                <h2 class="text-xl font-bold text-white mb-6">🌍 SDG Alignment</h2>
-                <div class="flex flex-wrap gap-2">
-                    {% for badge in sustainability.sdg_badges %}
-                        <span class="px-4 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-300 rounded-xl text-xs font-bold hover:bg-blue-500 hover:text-white transition cursor-default">
-                            {{ badge }}
-                        </span>
-                    {% endfor %}
-                </div>
-            </div>
-
+            <div class="pr-bar-wrap"><div class="pr-bar" style="width:{{ val }}%;"></div></div>
+          </div>
+          {% endif %}
+          {% endfor %}
         </div>
+      </div>
+
+      <!-- Recent uploads -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:18px;">🕐 Recent Certificates</h3>
+        {% for cert in recent_certificates %}
+        <div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background=''">
+          <div style="width:40px;height:40px;background:rgba(99,102,241,0.15);border-radius:10px;overflow:hidden;flex-shrink:0;"><img src="{{ cert.file.url }}" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div style="flex:1;min-width:0;">
+            <p style="font-size:13px;font-weight:600;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ cert.activity_type|default:"Certificate" }}</p>
+            <p style="font-size:10px;color:rgba(255,255,255,0.3);">{{ cert.uploaded_at|date:"d M Y" }} · {{ cert.organization }}</p>
+          </div>
+          <span style="font-size:13px;font-weight:800;color:#4ade80;flex-shrink:0;">+{{ cert.points }}</span>
+        </div>
+        {% empty %}
+        <p style="font-size:12px;color:rgba(255,255,255,0.3);font-style:italic;text-align:center;padding:16px 0;">No certificates yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- SDG Alignment -->
+      <div class="pr-card">
+        <h3 style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:14px;">🌍 SDG Alignment</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          {% for badge in sustainability.sdg_badges %}
+          <span style="padding:6px 14px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:#a5b4fc;border-radius:10px;font-size:11px;font-weight:600;cursor:default;transition:all .2s;" onmouseover="this.style.background='rgba(99,102,241,0.25)'" onmouseout="this.style.background='rgba(99,102,241,0.1)'">{{ badge }}</span>
+          {% endfor %}
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <style>
-    @keyframes spin-slow {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-    }
-    .animate-spin-slow {
-        animation: spin-slow 8s linear infinite;
-    }
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:.6;}}
 </style>
 {% endblock %}

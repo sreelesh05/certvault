@@ -1,119 +1,149 @@
 {% extends "layout.html" %}
-{% block title %}AI Resume Builder{% endblock %}
-
+{% block title %}AI Resume — CertVault{% endblock %}
 {% block content %}
 <style>
-    /* Print Specific Styles */
-    @media print {
-        nav, .no-print { display: none !important; }
-        body { background: white !important; color: black !important; padding: 0 !important; }
-        .resume-card { border: none !important; background: white !important; box-shadow: none !important; }
-        .text-blue-400, .text-emerald-400 { color: #2563eb !important; }
-        .bg-white\/5 { background: transparent !important; }
-    }
+@media print{
+  #cv-nav,#cv-footer,.no-print{display:none!important;}
+  body{background:#fff!important;color:#111!important;}
+  .resume-doc{border:none!important;background:#fff!important;box-shadow:none!important;border-radius:0!important;}
+  .resume-doc *{color:#111!important;}
+  .r-section-title{color:#2563eb!important;border-color:#e5e7eb!important;}
+}
+.r-section-title{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#818cf8;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:16px;}
+.r-entry{padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.r-entry:last-child{border-bottom:none;}
+.skill-chip{display:inline-block;padding:4px 12px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:20px;font-size:10px;font-weight:600;color:#a5b4fc;margin:3px;}
 </style>
 
-<div class="max-w-4xl mx-auto space-y-8 mb-20">
-    
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4 no-print bg-white/5 p-6 rounded-3xl border border-white/10 backdrop-blur-xl">
+<div style="max-width:900px;margin:0 auto;padding-bottom:80px;">
+
+  <!-- Toolbar -->
+  <div class="no-print" style="background:rgba(14,14,28,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:28px;">
+    <div>
+      <h1 style="font-size:18px;font-weight:800;color:#fff;letter-spacing:-.01em;">AI-Powered Resume</h1>
+      <p style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px;">Auto-generated from your CertVault credentials</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}" target="_blank"
+         style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:#0077b5;border-radius:10px;color:#fff;font-size:12px;font-weight:700;text-decoration:none;transition:opacity .2s;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+        Share on LinkedIn
+      </a>
+      <button onclick="window.print()" style="display:flex;align-items:center;gap:6px;padding:9px 16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+        🖨 Export PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Resume Document -->
+  <div class="resume-doc" style="background:rgba(10,10,22,0.92);border:1px solid rgba(255,255,255,0.12);border-radius:24px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,0.5);">
+
+    <!-- Resume Header Band -->
+    <div style="background:linear-gradient(135deg,rgba(79,70,229,0.25),rgba(124,58,237,0.15));padding:36px 44px;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <h2 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:-.03em;margin-bottom:10px;">{{ user.get_full_name|default:user.username }}</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:rgba(255,255,255,0.45);">
+        <span>📧 {{ user.email }}</span>
+        <span>📍 Kerala, India</span>
+        <span>🏆 {{ total_points }} KTU Activity Points</span>
+        {% if user.profile.department %}<span>🎓 {{ user.profile.department }}</span>{% endif %}
+        {% if user.profile.college_name %}<span>🏫 {{ user.profile.college_name }}</span>{% endif %}
+      </div>
+    </div>
+
+    <!-- Resume Body -->
+    <div style="display:grid;grid-template-columns:250px 1fr;min-height:600px;">
+
+      <!-- Sidebar -->
+      <div style="background:rgba(0,0,0,0.3);border-right:1px solid rgba(255,255,255,0.06);padding:32px 24px;display:flex;flex-direction:column;gap:28px;">
+
+        <!-- Skills -->
         <div>
-            <h1 class="text-2xl font-bold text-white">AI-Powered Resume</h1>
-            <p class="text-sm text-gray-400">Your professional profile, auto-generated from CertVault data.</p>
+          <p class="r-section-title">Core Strengths</p>
+          <div>
+            {% for skill in skills %}
+            <span class="skill-chip">{{ skill }}</span>
+            {% empty %}
+            <p style="font-size:11px;color:rgba(255,255,255,0.3);font-style:italic;">Upload certificates to auto-populate strengths.</p>
+            {% endfor %}
+          </div>
         </div>
-        <div class="flex gap-3">
-            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}" 
-               target="_blank" 
-               class="px-5 py-2.5 bg-[#0077b5] hover:bg-[#005a87] text-white text-sm font-bold rounded-xl transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                Post to LinkedIn
-            </a>
-            <button onclick="window.print()" class="px-5 py-2.5 bg-white text-black hover:bg-gray-200 text-sm font-bold rounded-xl transition flex items-center gap-2">
-                <span>🖨️ Export PDF</span>
-            </button>
+
+        <!-- KTU Points breakdown -->
+        <div>
+          <p class="r-section-title">KTU Progress</p>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:10px;color:rgba(255,255,255,0.4);">Total Points</span><span style="font-size:12px;font-weight:700;color:#fbbf24;">{{ total_points }}/100</span></div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;"><div style="height:100%;width:{% if total_points >= 100 %}100{% else %}{{ total_points }}{% endif %}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:3px;"></div></div>
+          </div>
         </div>
+
+        <!-- Expertise Profile -->
+        <div>
+          <p class="r-section-title">Profile</p>
+          <p style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.7;">Accomplished student professional with verified achievements across {{ total_certificates }} credentials, demonstrating consistent commitment to academic excellence and extracurricular growth.</p>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div style="padding:32px 36px;display:flex;flex-direction:column;gap:28px;">
+
+        <!-- Work & Internships -->
+        <div>
+          <p class="r-section-title">Work Experience & Internships</p>
+          {% for item in experience %}
+          <div class="r-entry">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;">
+              <h4 style="font-size:14px;font-weight:700;color:#fff;">{{ item.title }}</h4>
+              <span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,0.3);flex-shrink:0;margin-left:12px;">{{ item.date }}</span>
+            </div>
+            <p style="font-size:12px;color:#818cf8;font-weight:600;margin-bottom:5px;">{{ item.org }}</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.65;">{{ item.desc }}</p>
+          </div>
+          {% empty %}
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);font-style:italic;">No formal work experience recorded.</p>
+          {% endfor %}
+        </div>
+
+        <!-- Technical Accomplishments -->
+        <div>
+          <p class="r-section-title">Technical Accomplishments</p>
+          {% for item in projects %}
+          <div class="r-entry">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;">
+              <h4 style="font-size:14px;font-weight:700;color:#fff;">{{ item.title }}</h4>
+              <span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,0.3);flex-shrink:0;margin-left:12px;">{{ item.date }}</span>
+            </div>
+            <p style="font-size:12px;color:#4ade80;font-weight:600;margin-bottom:5px;">{{ item.org }}</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.45);line-height:1.65;">{{ item.desc }}</p>
+          </div>
+          {% empty %}
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);font-style:italic;">No technical projects recorded yet.</p>
+          {% endfor %}
+        </div>
+
+        <!-- Achievements & Activities -->
+        {% if achievements %}
+        <div>
+          <p class="r-section-title">Achievements & Activities</p>
+          {% for item in achievements %}
+          <div class="r-entry">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;">
+              <h4 style="font-size:13px;font-weight:700;color:#e2e8f0;">{{ item.title }}</h4>
+              <span style="font-size:10px;font-family:monospace;color:rgba(255,255,255,0.3);flex-shrink:0;margin-left:12px;">{{ item.date }}</span>
+            </div>
+            <p style="font-size:11px;color:rgba(255,255,255,0.35);font-weight:500;margin-bottom:3px;">{{ item.org }}</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.6;">{{ item.desc }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
     </div>
 
-    <div class="resume-card bg-white/5 border border-white/10 rounded-[2.5rem] p-12 shadow-2xl relative overflow-hidden">
-        
-        <div class="absolute -top-10 -right-10 opacity-5 pointer-events-none">
-            <h2 class="text-[12rem] font-black text-white italic select-none uppercase"></h2>
-        </div>
-
-        <div class="relative z-10 border-b border-white/10 pb-8 mb-10">
-            <h2 class="text-5xl font-black tracking-tight text-white mb-2">{{ user.get_full_name|default:user.username }}</h2>
-            <div class="flex flex-wrap gap-4 text-gray-400 text-sm">
-                <span class="flex items-center gap-1">📧 {{ user.email }}</span>
-                <span class="flex items-center gap-1">🏆 {{ total_points }} Reputation Points</span>
-                <span class="flex items-center gap-1">📍 Kerala, India</span>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative z-10">
-            
-            <div class="space-y-8">
-                <div>
-                    <h3 class="text-xs font-black uppercase tracking-widest text-emerald-400 mb-4">Core Strengths</h3>
-                    <div class="flex flex-wrap gap-2">
-                        {% for skill in skills %}
-                        <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-[10px] text-gray-300">{{ skill }}</span>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <div>
-                    <h3 class="text-xs font-black uppercase tracking-widest text-blue-400 mb-4">Expertise Profile</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Accomplished student professional with a focus on verified achievements and academic excellence. 
-                        Accumulated a total of {{ total_points }} KTU Activity Points across multiple professional domains.
-                    </p>
-                </div>
-            </div>
-
-            <div class="md:col-span-2 space-y-10">
-                
-                <section>
-                    <h3 class="text-xs font-black uppercase tracking-widest text-white mb-6 flex items-center gap-2">
-                        <span class="w-8 h-px bg-white/20"></span> Work & Internships
-                    </h3>
-                    <div class="space-y-6">
-                        {% for item in experience %}
-                        <div>
-                            <div class="flex justify-between items-start mb-1">
-                                <h4 class="font-bold text-white text-lg">{{ item.title }}</h4>
-                                <span class="text-xs font-mono text-gray-500">{{ item.date }}</span>
-                            </div>
-                            <p class="text-sm text-blue-400 font-medium mb-1">{{ item.org }}</p>
-                            <p class="text-xs text-gray-400">{{ item.desc }}</p>
-                        </div>
-                        {% empty %}
-                        <p class="text-xs text-gray-500 italic">No formal work experience recorded yet.</p>
-                        {% endfor %}
-                    </div>
-                </section>
-
-                <section>
-                    <h3 class="text-xs font-black uppercase tracking-widest text-white mb-6 flex items-center gap-2">
-                        <span class="w-8 h-px bg-white/20"></span> Technical Accomplishments
-                    </h3>
-                    <div class="space-y-6">
-                        {% for item in projects %}
-                        <div>
-                            <div class="flex justify-between items-start mb-1">
-                                <h4 class="font-bold text-white">{{ item.title }}</h4>
-                                <span class="text-xs font-mono text-gray-500">{{ item.date }}</span>
-                            </div>
-                            <p class="text-xs text-emerald-400 mb-1">{{ item.org }}</p>
-                            <p class="text-xs text-gray-400">{{ item.desc }}</p>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </section>
-            </div>
-        </div>
-
-        <div class="mt-20 pt-8 border-t border-white/10 text-center">
-            <p class="text-[9px] text-gray-500 uppercase tracking-[0.3em]">Verified via CertVault Blockchain Integrity Protocol</p>
-        </div>
+    <!-- Footer watermark -->
+    <div style="padding:14px 44px;border-top:1px solid rgba(255,255,255,0.05);text-align:center;">
+      <p style="font-size:9px;color:rgba(255,255,255,0.2);letter-spacing:.2em;text-transform:uppercase;">Verified via CertVault · AI & Blockchain Integrity Protocol · 2026</p>
     </div>
+  </div>
 </div>
 {% endblock %}

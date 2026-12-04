@@ -1,107 +1,171 @@
 {% extends "layout.html" %}
 {% load static %}
-{% block title %}Register{% endblock %}
-
+{% block title %}Register — CertVault{% endblock %}
 {% block content %}
-{% with hide_nav=True %}
+<div style="min-height:90vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+<div style="width:100%;max-width:540px;">
 
-<div class="min-h-screen flex items-center justify-center relative p-4">
+  <!-- Logo + title -->
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:28px;">
+    <img src="{% static 'logo_new.png' %}" alt="CertVault" style="height:110px;margin-bottom:12px;display:block;">
+    <h1 style="font-family:'Anton',sans-serif;font-size:24px;letter-spacing:.1em;color:#fff;">CREATE ACCOUNT</h1>
+    <p style="font-size:12px;color:rgba(255,255,255,0.35);letter-spacing:.06em;">Join CertVault and manage your credentials</p>
+  </div>
 
-    <div class="absolute w-96 h-96 bg-indigo-500/20 blur-[120px] rounded-full"></div>
+  <!-- Step indicators -->
+  <div id="step-bar" style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px;">
+    <div class="step-dot active" id="dot-1" style="width:28px;height:28px;border-radius:50%;background:#4f46e5;border:2px solid #818cf8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;transition:all .3s;">1</div>
+    <div style="width:60px;height:2px;background:rgba(255,255,255,0.1);" id="line-1"></div>
+    <div class="step-dot" id="dot-2" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);transition:all .3s;">2</div>
+    <div style="width:60px;height:2px;background:rgba(255,255,255,0.1);" id="line-2"></div>
+    <div class="step-dot" id="dot-3" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);transition:all .3s;">3</div>
+  </div>
 
-    <div id="registerCard"
-         class="relative z-10 w-full max-w-sm p-8 rounded-3xl
-                border shadow-2xl transition-all duration-300
-                bg-white border-gray-200
-                dark:bg-white/5 dark:border-white/10">
+  <!-- Card -->
+  <div style="background:rgba(12,12,22,0.88);border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:32px 36px;backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,0,0,0.5);">
 
-        <div class="flex justify-center -mb-2">
-            <img src="{% static 'logo_new.png' %}"
-                 alt="CertVault Logo"
-                 class="h-32 w-auto object-contain">
+    <form method="POST" id="regForm" style="position:relative;">
+      {% csrf_token %}
+
+      <!-- ── STEP 1: Account ── -->
+      <div id="step-1">
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:20px;">Step 1 — Account Details</p>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Full Name *</label>
+            <input type="text" name="name" id="f-name" required style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="e.g. Arjun Krishnan">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Email Address *</label>
+            <input type="email" name="email" id="f-email" required style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="student@college.edu">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Password *</label>
+              <input type="password" name="password" id="f-pass" required style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="Min 8 chars">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Confirm *</label>
+              <input type="password" name="confirm_password" id="f-conf" required style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="Repeat">
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="goStep(2)" style="width:100%;margin-top:22px;padding:13px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Continue →</button>
+      </div>
+
+      <!-- ── STEP 2: Academic ── -->
+      <div id="step-2" style="display:none;">
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:20px;">Step 2 — Academic Details</p>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">College Name *</label>
+            <input type="text" name="college_name" id="f-college" style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="e.g. College of Engineering Trivandrum">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Department *</label>
+            <select name="department" id="f-dept" style="width:100%;padding:11px 16px;background:rgba(12,12,28,0.95);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+              <option value="">Select department</option>
+              <option>Computer Science & Engineering</option>
+              <option>Electronics & Communication</option>
+              <option>Electrical Engineering</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Information Technology</option>
+              <option>Applied Electronics</option>
+              <option>Instrumentation</option>
+              <option>Biotechnology</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Class / Batch</label>
+              <input type="text" name="class_name" id="f-class" style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="e.g. S5-A">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Semester</label>
+              <select name="semester" id="f-sem" style="width:100%;padding:11px 16px;background:rgba(12,12,28,0.95);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                <option value="">—</option>
+                {% for i in "12345678"|make_list %}<option>{{ i }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);display:block;margin-bottom:6px;">Roll Number</label>
+            <input type="text" name="roll_number" id="f-roll" style="width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:14px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='rgba(99,102,241,0.6)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'" placeholder="e.g. TKM20CS001">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;">
+          <button type="button" onclick="goStep(1)" style="padding:13px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;">← Back</button>
+          <button type="button" onclick="goStep(3)" style="padding:13px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Continue →</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Confirm ── -->
+      <div id="step-3" style="display:none;">
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:20px;">Step 3 — Confirm & Submit</p>
+
+        <!-- Preview Card -->
+        <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:16px;padding:20px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px;" id="confirm-preview">
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:rgba(255,255,255,0.4);">Name</span><span style="font-size:12px;font-weight:600;color:#fff;" id="p-name">—</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:rgba(255,255,255,0.4);">Email</span><span style="font-size:12px;font-weight:600;color:#fff;" id="p-email">—</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:rgba(255,255,255,0.4);">College</span><span style="font-size:12px;font-weight:600;color:#fff;text-align:right;max-width:60%;" id="p-college">—</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:rgba(255,255,255,0.4);">Department</span><span style="font-size:12px;font-weight:600;color:#fff;text-align:right;max-width:60%;" id="p-dept">—</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:rgba(255,255,255,0.4);">Class / Sem</span><span style="font-size:12px;font-weight:600;color:#fff;" id="p-class">—</span></div>
         </div>
 
-        <h2 class="text-2xl font-bold text-center text-gray-900 dark:text-white">
-            Create Account
-        </h2>
+        <label style="display:flex;align-items:flex-start;gap:10px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:12px;padding:12px;cursor:pointer;margin-bottom:16px;">
+          <input type="checkbox" name="sustainability_commitment" style="margin-top:2px;accent-color:#22c55e;">
+          <div><p style="font-size:11px;font-weight:700;color:#4ade80;margin-bottom:2px;">🌱 Sustainability Pledge</p><p style="font-size:10px;color:rgba(255,255,255,0.4);line-height:1.5;">I commit to balanced academic, social &amp; sustainable development.</p></div>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,0.4);cursor:pointer;margin-bottom:18px;">
+          <input type="checkbox" required style="accent-color:#818cf8;">
+          I agree to the <a href="#" style="color:#818cf8;text-decoration:none;">Terms &amp; Privacy Policy</a>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <button type="button" onclick="goStep(2)" style="padding:13px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:rgba(255,255,255,0.6);font-size:13px;font-weight:600;cursor:pointer;">← Back</button>
+          <button type="submit" style="padding:13px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(79,70,229,0.35);transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Create Account ✓</button>
+        </div>
+      </div>
 
-        <p class="text-center text-gray-500 dark:text-white/60 text-xs mb-6">
-            Join CertVault and start managing your achievements.
-        </p>
-
-        <form method="POST" class="space-y-4 relative z-10">
-            {% csrf_token %}
-
-            <div>
-                <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Full Name</label>
-                <input type="text" name="name" required
-                       class="w-full mt-1 px-4 py-2.5 rounded-xl
-                              bg-gray-100 text-gray-900 border border-gray-300
-                              focus:outline-none focus:border-blue-500
-                              focus:ring-2 focus:ring-blue-400/30
-                              transition
-                              dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
-            </div>
-
-            <div>
-                <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Email</label>
-                <input type="email" name="email" required
-                       class="w-full mt-1 px-4 py-2.5 rounded-xl
-                              bg-gray-100 text-gray-900 border border-gray-300
-                              focus:outline-none focus:border-blue-500
-                              focus:ring-2 focus:ring-blue-400/30
-                              transition
-                              dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Password</label>
-                    <input type="password" name="password" required
-                           class="w-full mt-1 px-4 py-2.5 rounded-xl
-                                  bg-gray-100 text-gray-900 border border-gray-300
-                                  focus:outline-none focus:border-blue-500
-                                  focus:ring-2 focus:ring-blue-400/30
-                                  transition
-                                  dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
-                </div>
-                <div>
-                    <label class="text-xs text-gray-600 dark:text-white/70 ml-1">Confirm</label>
-                    <input type="password" name="confirm_password" required
-                           class="w-full mt-1 px-4 py-2.5 rounded-xl
-                                  bg-gray-100 text-gray-900 border border-gray-300
-                                  focus:outline-none focus:border-blue-500
-                                  focus:ring-2 focus:ring-blue-400/30
-                                  transition
-                                  dark:bg-white/5 dark:text-white dark:border-white/10 text-sm">
-                </div>
-            </div>
-
-            <div class="flex items-start space-x-3 text-[11px]">
-                <input type="checkbox" required class="mt-1 w-3.5 h-3.5 accent-indigo-500">
-                <p class="text-gray-600 dark:text-white/60">
-                    I agree to the Terms & Privacy Policy.
-                </p>
-            </div>
-
-            <button
-                class="w-full py-2.5 rounded-xl font-medium text-sm
-                       bg-gradient-to-r from-blue-500 to-blue-600
-                       hover:brightness-110 text-white transition-all">
-                Create Account
-            </button>
-
-        </form>
-
-        <p class="text-xs text-center mt-5 text-gray-600 dark:text-white/60">
-            Already have an account?
-            <a href="/login" class="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium">
-                Login
-            </a>
-        </p>
-
-    </div>
+    </form>
+    <p style="text-align:center;font-size:12px;color:rgba(255,255,255,0.3);margin-top:20px;">Already have an account? <a href="/login/" style="color:#818cf8;font-weight:600;text-decoration:none;">Sign in</a></p>
+  </div>
+</div>
 </div>
 
-{% endwith %}
+<script>
+var currentStep=1;
+function goStep(n){
+  if(n===2){
+    var nm=document.getElementById('f-name').value.trim();
+    var em=document.getElementById('f-email').value.trim();
+    var pw=document.getElementById('f-pass').value;
+    var cf=document.getElementById('f-conf').value;
+    if(!nm||!em){alert('Please fill in name and email.');return;}
+    if(pw.length<6){alert('Password must be at least 6 characters.');return;}
+    if(pw!==cf){alert('Passwords do not match.');return;}
+  }
+  if(n===3){
+    document.getElementById('p-name').textContent=document.getElementById('f-name').value||'—';
+    document.getElementById('p-email').textContent=document.getElementById('f-email').value||'—';
+    document.getElementById('p-college').textContent=document.getElementById('f-college').value||'—';
+    document.getElementById('p-dept').textContent=document.getElementById('f-dept').value||'—';
+    var cls=document.getElementById('f-class').value||'';
+    var sem=document.getElementById('f-sem').value||'';
+    document.getElementById('p-class').textContent=(cls+(cls&&sem?' / ':'')+sem)||'—';
+  }
+  document.getElementById('step-'+currentStep).style.display='none';
+  document.getElementById('step-'+n).style.display='block';
+  // Update step dots
+  for(var i=1;i<=3;i++){
+    var d=document.getElementById('dot-'+i);
+    if(i<n){d.style.background='#22c55e';d.style.borderColor='#4ade80';d.style.color='#fff';d.textContent='✓';}
+    else if(i===n){d.style.background='#4f46e5';d.style.borderColor='#818cf8';d.style.color='#fff';d.textContent=String(i);}
+    else{d.style.background='rgba(255,255,255,0.06)';d.style.borderColor='rgba(255,255,255,0.15)';d.style.color='rgba(255,255,255,0.3)';d.textContent=String(i);}
+    if(i<3){var l=document.getElementById('line-'+i);l.style.background=i<n?'#22c55e':'rgba(255,255,255,0.1)';}
+  }
+  currentStep=n;
+}
+</script>
 {% endblock %}

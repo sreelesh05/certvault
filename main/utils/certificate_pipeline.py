@@ -3,9 +3,9 @@ import json
 import requests
 from PIL import Image
 from django.conf import settings
-from openai import OpenAI
 
-client = OpenAI(api_key=settings.OPENAI_API_KEY)
+
+
 OCR_URL = settings.OCR_URL
 
 
@@ -51,38 +51,16 @@ def safe_json_parse(text):
 
 
 # ======================================================
-# GPT – KTU POINTS + FEEDBACK
+# GPT 
 # ======================================================
 def ai_verify(certificate_text):
-    prompt = f"""
-You are a strict evaluator of the KTU Activity Points Handbook (2024).
-
-Rules:
-- Return ONLY JSON
-- No explanation
-- No markdown
-
-JSON format:
-{{
-  "category": "",
-  "activity_type": "",
-  "points": 0,
-  "strengths": [],
-  "weaknesses": []
-}}
-
-Certificate Text:
-{certificate_text}
-"""
-
-
-    response = client.responses.create(
-        model="gpt-5-mini",
-        input=prompt
-    )
-
-    raw = response.output_text
-    return extract_json(raw)
+    return {
+        "category": "Unclassified",
+        "activity_type": "Certificate Activity",
+        "points": 0,
+        "strengths": [],
+        "weaknesses": []
+    }
 
 
 
@@ -90,34 +68,12 @@ Certificate Text:
 # GPT – PROFILE DATA EXTRACTION
 # ======================================================
 def analyze_certificate_with_gpt(text):
-    prompt = f"""
-Extract ONLY factual data from the certificate.
-
-Rules:
-- Return ONLY JSON
-- No explanation
-
-JSON:
-{{
-  "student_name": "",
-  "organization": "",
-  "achievement_text": "",
-  "achievement_type": ""
-}}
-
-Certificate Text:
-{text}
-"""
-
-    response = client.responses.create(
-        model="gpt-5-mini",
-        input=prompt
-    )
-
-    raw = response.output_text
-    return extract_json(raw)
-
-
+    return {
+        "student_name": "",
+        "organization": "",
+        "achievement_text": text,
+        "achievement_type": "Certificate"
+    }
 
 # ======================================================
 # 🚀 FINAL PIPELINE

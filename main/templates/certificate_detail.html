@@ -1,41 +1,54 @@
 {% extends "layout.html" %}
-{% block title %}Certificate Details{% endblock %}
-
+{% block title %}Certificate Details — CertVault{% endblock %}
 {% block content %}
+<div style="max-width:1100px;margin:0 auto;padding-bottom:60px;">
+  <div style="margin-bottom:28px;">
+    <a href="/dashboard/" style="font-size:12px;color:rgba(255,255,255,0.4);text-decoration:none;display:inline-flex;align-items:center;gap:4px;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">← Back to Vault</a>
+  </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
 
-<!-- IMAGE -->
-<div class="glass rounded-3xl p-6 border border-white/10">
-    <img src="{{ cert.file.url }}"
-         class="rounded-xl w-full shadow-lg">
-    
-    <a href="{{ cert.file.url }}" download
-       class="mt-6 inline-block text-center w-full py-3 rounded-xl
-              bg-blue-500/80 hover:bg-blue-500 transition font-medium">
+    <!-- Image -->
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:24px;padding:24px;position:sticky;top:90px;">
+      <img src="{{ cert.file.url }}" style="width:100%;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+      <a href="{{ cert.file.url }}" download style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:12px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.25);border-radius:14px;color:#a5b4fc;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s;" onmouseover="this.style.background='rgba(99,102,241,0.25)'" onmouseout="this.style.background='rgba(99,102,241,0.15)'">
         Download Certificate
-    </a>
-</div>
-
-<!-- DETAILS -->
-<div class="glass rounded-3xl p-8 border border-white/10">
-    <h2 class="text-3xl font-semibold mb-6">
-        {{ cert.activity_type }}
-    </h2>
-
-    <div class="space-y-3 text-white/80">
-        <p><strong>Student:</strong> {{ cert.student_name }}</p>
-        <p><strong>Organization:</strong> {{ cert.organization }}</p>
-        <p><strong>Category:</strong> {{ cert.category }}</p>
-        <p><strong>Achievement:</strong> {{ cert.achievement_text }}</p>
-        <p><strong>Strengths:</strong> {{ cert.strengths }}</p>
-        <p><strong>Weaknesses:</strong> {{ cert.weaknesses }}</p>
-        <p class="text-green-400 font-semibold text-lg">
-            {{ cert.points }} Points
-        </p>
+      </a>
     </div>
-</div>
 
+    <!-- Details -->
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:24px;padding:28px;">
+      <h2 style="font-size:clamp(1.3rem,3vw,2rem);font-weight:800;color:#fff;margin-bottom:24px;letter-spacing:-.02em;">{{ cert.activity_type }}</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for label,val in field_list %}
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,0.3);margin-bottom:4px;">{{ label }}</p>
+          <p style="font-size:14px;color:#e2e8f0;font-weight:500;">{{ val|default:"—" }}</p>
+        </div>
+        {% empty %}
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,0.3);margin-bottom:4px;">Student</p>
+          <p style="font-size:14px;color:#e2e8f0;">{{ cert.student_name }}</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,0.3);margin-bottom:4px;">Organization</p>
+          <p style="font-size:14px;color:#e2e8f0;">{{ cert.organization }}</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,0.3);margin-bottom:4px;">Category</p>
+          <p style="font-size:14px;color:#e2e8f0;">{{ cert.category }}</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,0.3);margin-bottom:4px;">Achievement</p>
+          <p style="font-size:14px;color:#e2e8f0;line-height:1.65;">{{ cert.achievement_text }}</p>
+        </div>
+        <div style="background:rgba(74,222,128,0.07);border:1px solid rgba(74,222,128,0.15);border-radius:12px;padding:14px 16px;">
+          <p style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(74,222,128,0.6);margin-bottom:4px;">KTU Points</p>
+          <p style="font-size:28px;font-weight:900;color:#4ade80;">{{ cert.points }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
-
 {% endblock %}

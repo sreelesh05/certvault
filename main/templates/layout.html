@@ -1,93 +1,222 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}Certificate Portal{% endblock %}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-        }
-    </script>
+  <meta charset="UTF-8">
+  <title>{% block title %}CertVault{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class'};</script>
+  <script>(function(){var t=localStorage.getItem('cv-theme');if(t==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark');})();</script>
+  <style>
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;min-height:100vh;font-family:'Inter',system-ui,sans-serif;}
+    body{background:#0a0a0f;color:#f0f0f0;}
 
-    <script>
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
+    /* ── NAV ── */
+    #cv-nav{
+      position:fixed;top:20px;left:50%;transform:translateX(-50%);
+      display:flex;align-items:center;padding:8px 10px;gap:2px;
+      background:rgba(255,255,255,0.08);backdrop-filter:blur(28px) saturate(180%);
+      -webkit-backdrop-filter:blur(28px) saturate(180%);
+      border:1px solid rgba(255,255,255,0.15);border-radius:9999px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.12);
+      z-index:9999;white-space:nowrap;min-height:52px;
+    }
+    #cv-brand{
+      font-size:14px;font-weight:800;letter-spacing:.06em;color:#fff;
+      padding:8px 16px 8px 12px;border-right:1px solid rgba(255,255,255,0.12);
+      margin-right:4px;flex-shrink:0;font-family:'Anton',sans-serif;
+      letter-spacing:.12em;
+    }
+    .cv-link{
+      position:relative;z-index:2;padding:8px 18px;font-size:13px;font-weight:500;
+      color:rgba(255,255,255,0.6);border-radius:9999px;cursor:pointer;
+      text-decoration:none;transition:color .2s;letter-spacing:.01em;
+    }
+    .cv-link:hover{color:#fff;}
+    .cv-link.active{color:#0a0a0f!important;font-weight:600;}
+    .cv-link.lnk-logout{color:rgba(255,120,120,0.75);}
+    .cv-link.lnk-logout:hover{color:#ff8080;}
+    #cv-pill{
+      position:absolute;z-index:1;background:rgba(255,255,255,0.92);
+      border-radius:9999px;box-shadow:0 2px 12px rgba(0,0,0,0.25);
+      transition:left .45s cubic-bezier(.34,1.56,.64,1),width .45s cubic-bezier(.34,1.56,.64,1),top .25s,height .25s;
+      pointer-events:none;
+    }
+    #cv-theme-btn{
+      flex-shrink:0;width:36px;height:36px;display:flex;align-items:center;
+      justify-content:center;border-radius:50%;border:none;cursor:pointer;
+      background:rgba(255,255,255,0.07);transition:background .2s;margin-left:6px;position:relative;
+    }
+    #cv-theme-btn:hover{background:rgba(255,255,255,0.16);}
+    .i-sun,.i-moon{position:absolute;transition:opacity .3s,transform .4s;}
+
+    /* ── CARDS (opaque) ── */
+    .cv-card{
+      background:rgba(15,15,25,0.75);
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+    }
+    .cv-card-light{
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.1);
+      backdrop-filter:blur(16px);
+    }
+
+    /* ── FOOTER ── */
+    #cv-footer{position:relative;overflow:hidden;background:#080810;border-top:1px solid rgba(255,255,255,0.06);margin-top:80px;}
+    .fw-wave{position:relative;height:160px;overflow:hidden;pointer-events:none;}
+    .fw-wave::before,.fw-wave::after{content:'';position:absolute;inset:0;}
+    .fw-wave::before{background:radial-gradient(ellipse 120% 80% at 30% 100%,rgba(80,80,200,0.2) 0%,transparent 70%),radial-gradient(ellipse 80% 60% at 70% 90%,rgba(120,80,200,0.15) 0%,transparent 60%);animation:fw1 7s ease-in-out infinite alternate;filter:blur(22px);}
+    .fw-wave::after{background:radial-gradient(ellipse 100% 70% at 55% 80%,rgba(60,60,160,0.18) 0%,transparent 65%);animation:fw2 9s ease-in-out infinite alternate-reverse;filter:blur(28px);}
+    @keyframes fw1{0%{transform:scaleX(1) translateY(0) scaleY(.9);opacity:.7;}50%{transform:scaleX(1.1) translateY(-12px) scaleY(1.2);opacity:1;}100%{transform:scaleX(.9) translateY(5px) scaleY(.8);opacity:.6;}}
+    @keyframes fw2{0%{transform:scaleX(.95) translateY(-5px) scaleY(1.1);}100%{transform:scaleX(1.05) translateY(10px) scaleY(.9);}}
+    .f-body{padding:40px 64px 24px;display:grid;grid-template-columns:1fr repeat(4,auto);gap:40px;align-items:start;}
+    @media(max-width:900px){.f-body{grid-template-columns:1fr 1fr;padding:32px 24px 24px;}}
+    @media(max-width:500px){.f-body{grid-template-columns:1fr;}}
+    .f-col-h{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:14px;}
+    .f-link{display:block;font-size:13px;color:rgba(255,255,255,0.45);text-decoration:none;margin-bottom:9px;transition:color .2s;}
+    .f-link:hover{color:#fff;}
+    .f-bottom{padding:16px 64px 32px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.05);}
+    @media(max-width:600px){.f-bottom{padding:16px 24px 28px;flex-direction:column;gap:8px;align-items:flex-start;}}
+    .f-wordmark{font-family:'Anton',sans-serif;font-size:clamp(3rem,10vw,8rem);color:rgba(255,255,255,0.04);line-height:1;user-select:none;letter-spacing:.06em;}
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:3px;}
+  </style>
 </head>
-
-<body class="bg-gradient-to-br from-gray-100 via-gray-200 to-gray-300 dark:from-gray-900 dark:via-black dark:to-gray-900 text-gray-900 dark:text-white transition-colors duration-500 ease-in-out min-h-screen">
+<body>
+<script src="{% static 'darkveil-bg.js' %}"></script>
 
 {% if request.user.is_authenticated %}
-<nav class="fixed top-4 left-1/2 -translate-x-1/2 w-[90%]
-            bg-white/70 dark:bg-white/10 backdrop-blur-xl
-            border border-gray-200 dark:border-white/20
-            rounded-2xl shadow-lg px-8 py-4 flex justify-between items-center z-50 transition-colors duration-500">
-
-    <h1 class="text-xl font-semibold tracking-wide">CertVault</h1>
-
-    <div class="flex items-center gap-6 text-sm">
-
-        {% if request.user.profile.is_teacher %}
-            <a href="/teacher" class="hover:text-blue-500 transition">Teacher Panel</a>
-            <a href="/logout" class="text-red-500 hover:text-red-600 transition">Logout</a>
-        {% else %}
-            <a href="/dashboard" class="hover:text-blue-500 transition">Dashboard</a>
-            <a href="/upload" class="hover:text-blue-500 transition">Upload</a>
-            <a href="/analytics" class="hover:text-blue-500 transition">Analytics</a>
-            <a href="/sustainability" class="hover:text-green-500 transition">Sustainability</a>
-            <a href="/profile" class="hover:text-blue-500 transition">Profile</a>
-            <a href="/resume" class="hover:text-blue-500 transition font-bold text-blue-400">Resume</a>
-            <a href="/logout" class="text-red-500 hover:text-red-600 transition">Logout</a>
-        {% endif %}
-
-        <button id="theme-toggle" type="button" class="relative inline-flex items-center justify-center w-9 h-9 p-2 text-sm text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10 focus:outline-none ring-0 transition-colors duration-300 group">
-            <svg class="w-6 h-6 text-yellow-500 transition-transform duration-500 transform rotate-0 scale-100 dark:-rotate-90 dark:scale-0 absolute" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
-            <svg class="w-6 h-6 text-blue-400 transition-transform duration-500 transform rotate-90 scale-0 dark:rotate-0 dark:scale-100 absolute" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-            </svg>
-        </button>
-
-    </div>
+<nav id="cv-nav">
+  <div id="cv-brand">CERTVAULT</div>
+  <span id="cv-pill"></span>
+  {% if request.user.profile.is_teacher %}
+    <a href="/teacher/"  class="cv-link" data-match="/teacher">Overview</a>
+    <a href="/profile/"  class="cv-link" data-match="/profile">Settings</a>
+    <a href="/logout/"   class="cv-link lnk-logout" data-match="__">Logout</a>
+  {% else %}
+    <a href="/dashboard/"    class="cv-link" data-match="/dashboard">Vault</a>
+    <a href="/upload/"       class="cv-link" data-match="/upload">Upload</a>
+    <a href="/analytics/"    class="cv-link" data-match="/analytics">Analytics</a>
+    <a href="/sustainability/" class="cv-link" data-match="/sustainability">Eco</a>
+    <a href="/profile/"      class="cv-link" data-match="/profile">Profile</a>
+    <a href="/resume/"       class="cv-link" data-match="/resume">Resume</a>
+    <a href="/logout/"       class="cv-link lnk-logout" data-match="__">Logout</a>
+  {% endif %}
+  <button id="cv-theme-btn" aria-label="Toggle theme">
+    <svg class="i-sun" style="width:15px;height:15px;color:#fcd34d;" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+    <svg class="i-moon" style="width:15px;height:15px;color:#93c5fd;" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+  </button>
 </nav>
-
 {% else %}
-<div class="fixed top-6 right-8 z-50">
-    <button id="theme-toggle" type="button" class="relative inline-flex items-center justify-center w-10 h-10 p-2 text-sm text-gray-500 bg-white/50 dark:bg-black/30 backdrop-blur-md rounded-full hover:bg-white/80 dark:hover:bg-black/50 focus:outline-none transition-all duration-300 shadow-lg">
-        <svg class="w-6 h-6 text-yellow-500 transition-transform duration-500 transform rotate-0 scale-100 dark:-rotate-90 dark:scale-0 absolute" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
-        </svg>
-        <svg class="w-6 h-6 text-blue-400 transition-transform duration-500 transform rotate-90 scale-0 dark:rotate-0 dark:scale-100 absolute" fill="currentColor" viewBox="0 0 20 20">
-            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-        </svg>
-    </button>
+<div style="position:fixed;top:20px;right:24px;z-index:9999;">
+  <button id="cv-theme-btn" style="width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,0.09);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;position:relative;">
+    <svg class="i-sun" style="width:15px;height:15px;color:#fcd34d;position:absolute;" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+    <svg class="i-moon" style="width:15px;height:15px;color:#93c5fd;position:absolute;" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+  </button>
 </div>
 {% endif %}
 
-<div class="{% if request.user.is_authenticated %}pt-32{% endif %} px-8">
-    {% block content %}{% endblock %}
+<div id="cv-page" style="{% if request.user.is_authenticated %}padding-top:88px;{% endif %}padding-left:2rem;padding-right:2rem;padding-bottom:2rem;position:relative;z-index:10;">
+  {% if messages %}
+  <div style="max-width:640px;margin:0 auto 16px;">
+    {% for message in messages %}
+    <div style="padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:8px;{% if message.tags == 'error' %}background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);{% else %}background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);{% endif %}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
 </div>
 
+{% if request.user.is_authenticated %}
+<footer id="cv-footer">
+  <div class="fw-wave"></div>
+  <div class="f-body">
+    <div>
+      <div style="font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.1em;color:#fff;margin-bottom:10px;">CERTVAULT</div>
+      <p style="font-size:12px;color:rgba(255,255,255,0.3);line-height:1.7;max-width:200px;">AI-powered academic credential management for KTU students and faculty.</p>
+    </div>
+    <div>
+      <p class="f-col-h">Portal</p>
+      {% if not request.user.profile.is_teacher %}
+        <a href="/dashboard/"    class="f-link">My Vault</a>
+        <a href="/upload/"       class="f-link">Upload</a>
+        <a href="/analytics/"    class="f-link">Analytics</a>
+        <a href="/resume/"       class="f-link">Resume Builder</a>
+      {% else %}
+        <a href="/teacher/"      class="f-link">Dashboard</a>
+      {% endif %}
+    </div>
+    <div>
+      <p class="f-col-h">Features</p>
+      <a href="/sustainability/" class="f-link">Sustainability</a>
+      <a href="/profile/"        class="f-link">Profile</a>
+    </div>
+    <div>
+      <p class="f-col-h">SDG Goals</p>
+      <a href="#" class="f-link">SDG 4 – Education</a>
+      <a href="#" class="f-link">SDG 8 – Decent Work</a>
+      <a href="#" class="f-link">SDG 9 – Innovation</a>
+      <a href="#" class="f-link">SDG 12 – Consumption</a>
+    </div>
+    <div>
+      <p class="f-col-h">Account</p>
+      <a href="/profile/" class="f-link">Settings</a>
+      <a href="/logout/"  class="f-link">Sign Out</a>
+    </div>
+  </div>
+  <div class="f-bottom">
+    <p style="font-size:11px;color:rgba(255,255,255,0.22);line-height:1.7;">&copy; 2026 CertVault &mdash; <span style="color:rgba(255,255,255,0.45);font-weight:600;">Team 10</span><br>Empowering student credentials through AI.</p>
+    <div class="f-wordmark">CERTVAULT</div>
+  </div>
+</footer>
+{% endif %}
+
 <script>
-    var themeToggleBtn = document.getElementById('theme-toggle');
-
-    themeToggleBtn.addEventListener('click', function() {
-        if (document.documentElement.classList.contains('dark')) {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('color-theme', 'light');
-        } else {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('color-theme', 'dark');
-        }
+(function(){
+  function syncIcons(t){
+    var d=t==='dark';
+    document.querySelectorAll('.i-sun').forEach(function(e){e.style.opacity=d?'1':'0.2';e.style.transform=d?'scale(1)':'scale(.6) rotate(45deg)';});
+    document.querySelectorAll('.i-moon').forEach(function(e){e.style.opacity=d?'0.2':'1';e.style.transform=d?'scale(.6) rotate(-45deg)':'scale(1)';});
+  }
+  function applyTheme(t){
+    if(t==='light')document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+    localStorage.setItem('cv-theme',t);syncIcons(t);
+  }
+  var saved=localStorage.getItem('cv-theme')||'dark';syncIcons(saved);
+  document.querySelectorAll('#cv-theme-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      applyTheme(document.documentElement.classList.contains('dark')?'light':'dark');
     });
+  });
+  var nav=document.getElementById('cv-nav');
+  if(!nav)return;
+  var pill=document.getElementById('cv-pill');
+  var links=Array.prototype.slice.call(nav.querySelectorAll('.cv-link'));
+  var current=null;
+  function moveTo(el,instant){
+    if(!el||!pill)return;
+    if(instant){pill.style.transition='none';setTimeout(function(){pill.style.transition='left .45s cubic-bezier(.34,1.56,.64,1),width .45s cubic-bezier(.34,1.56,.64,1),top .25s,height .25s';},50);}
+    var nr=nav.getBoundingClientRect(),lr=el.getBoundingClientRect();
+    pill.style.left=(lr.left-nr.left)+'px';pill.style.top=(lr.top-nr.top)+'px';
+    pill.style.width=lr.width+'px';pill.style.height=lr.height+'px';
+    links.forEach(function(l){l.classList.remove('active');});el.classList.add('active');
+  }
+  var path=window.location.pathname;
+  links.forEach(function(l){var m=l.getAttribute('data-match');if(m&&m!=='__'&&(path===m||path===m+'/'||path.startsWith(m+'/'))){current=l;}});
+  setTimeout(function(){if(current)moveTo(current,true);else if(links[0])moveTo(links[0],true);},80);
+  links.forEach(function(l){l.addEventListener('mouseenter',function(){moveTo(l,false);});});
+  nav.addEventListener('mouseleave',function(){if(current)moveTo(current,false);});
+  window.addEventListener('resize',function(){if(current)moveTo(current,true);});
+})();
 </script>
-
 </body>
 </html>
