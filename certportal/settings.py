@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -137,7 +138,7 @@ CSRF_TRUSTED_ORIGINS = [
 # CERTIFICATE PIPELINE SETTINGS
 # =============================
 
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+
 OCR_API_KEY = os.environ.get("OCR_API_KEY")
 OCR_URL = "https://api.ocr.space/parse/image"
 
