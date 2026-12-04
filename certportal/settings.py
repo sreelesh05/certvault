@@ -132,7 +132,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 CSRF_TRUSTED_ORIGINS = [
-    'https://unsurnamed-zoey-stellately.ngrok-free.dev',
+    CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
 ]
 # =============================
 # CERTIFICATE PIPELINE SETTINGS
